@@ -1,0 +1,58 @@
+[
+  {
+    "po_number": "PO-2026-4401",
+    "vendor_id": "VEND-101",
+    "status": "OPEN",
+    "currency": "USD",
+    "lines": [
+      { "sku": "BOX-12X12", "description": "Corrugated shipping cartons", "ordered_qty": 400, "unit_price": 3.50 },
+      { "sku": "TAPE-2IN", "description": "Reinforced packing tape", "ordered_qty": 50, "unit_price": 4.20 }
+    ]
+  },
+  {
+    "po_number": "PO-2026-4402",
+    "vendor_id": "VEND-102",
+    "status": "OPEN",
+    "currency": "USD",
+    "lines": [
+      { "sku": "FRT-LTL-MW", "description": "Midwest LTL pallet freight", "ordered_qty": 10, "unit_price": 450.00 }
+    ]
+  },
+  {
+    "po_number": "PO-2026-4403",
+    "vendor_id": "VEND-103",
+    "status": "OPEN",
+    "currency": "USD",
+    "lines": [
+      { "sku": "TONER-BLK", "description": "High-yield laser toner cartridge", "ordered_qty": 20, "unit_price": 50.00 }
+    ]
+  },
+  {
+    "po_number": "PO-2026-4404",
+    "vendor_id": "VEND-105",
+    "status": "OPEN",
+    "currency": "USD",
+    "lines": [
+      { "sku": "GLOVE-NIT-L", "description": "Nitrile exam gloves (case)", "ordered_qty": 15, "unit_price": 62.00 },
+      { "sku": "LABEL-THERM", "description": "Thermal sample labels (roll)", "ordered_qty": 20, "unit_price": 14.50 }
+    ]
+  },
+  {
+    "po_number": "PO-2026-4405",
+    "vendor_id": "VEND-104",
+    "status": "OPEN",
+    "currency": "USD",
+    "lines": [
+      { "sku": "VALVE-SS2", "description": "Stainless check valve 2-inch", "ordered_qty": 5, "unit_price": 210.00 }
+    ]
+  },
+  {
+    "po_number": "PO-2026-4499",
+    "vendor_id": "VEND-101",
+    "status": "CLOSED",
+    "currency": "USD",
+    "lines": [
+      { "sku": "BOX-12X12", "description": "Corrugated shipping cartons", "ordered_qty": 100, "unit_price": 3.50 }
+    ]
+  }
+]

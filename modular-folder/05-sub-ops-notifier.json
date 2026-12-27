@@ -1,0 +1,431 @@
+{
+  "name": "05 \u2014 Sub: Ops Notification Dispatcher",
+  "nodes": [
+    {
+      "id": "bf71453e-a9e0-5953-a114-de206723894b",
+      "name": "Sub-05 Contract",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -140
+      ],
+      "parameters": {
+        "content": "## 05 Sub-Workflow: Reusable Ops Notifier\nShared by both the orchestrator and the dedicated Error Workflow so every alert carries correlation_id.",
+        "width": 1160,
+        "height": 120,
+        "color": 2
+      }
+    },
+    {
+      "id": "305939a1-2248-5cd4-aadc-8af5def64fdb",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        220
+      ],
+      "parameters": {
+        "inputDataMode": "defineBelow",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "correlation_id",
+              "type": "string"
+            },
+            {
+              "name": "vendor_id",
+              "type": "string"
+            },
+            {
+              "name": "invoice_number",
+              "type": "string"
+            },
+            {
+              "name": "decision",
+              "type": "string"
+            },
+            {
+              "name": "dispatch_status",
+              "type": "string"
+            },
+            {
+              "name": "severity",
+              "type": "string"
+            },
+            {
+              "name": "reason_codes",
+              "type": "array"
+            },
+            {
+              "name": "error_code",
+              "type": "string"
+            },
+            {
+              "name": "failed_stage",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d2ae998d-712e-5c17-a57d-644b0d093052",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "acafe950-40fe-5429-905b-9e889f8bb5ee",
+      "name": "Test Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fc398e8a-36c7-523e-9c26-e8f0f13de7a1",
+              "name": "correlation_id",
+              "type": "string",
+              "value": "corr-test-05"
+            },
+            {
+              "id": "ff798a0d-fc4b-550e-ac27-887abfdeb528",
+              "name": "vendor_id",
+              "type": "string",
+              "value": "VEND-105"
+            },
+            {
+              "id": "0fce5b72-96ec-5a43-9e07-c9775d3ca5f4",
+              "name": "invoice_number",
+              "type": "string",
+              "value": "INV-2026-0108"
+            },
+            {
+              "id": "b4e594b4-4247-5739-8ee7-2dc6ad67172c",
+              "name": "decision",
+              "type": "string",
+              "value": "AUTO_APPROVE"
+            },
+            {
+              "id": "94771835-d40e-5dcf-8ea8-5da814ec7386",
+              "name": "dispatch_status",
+              "type": "string",
+              "value": "ISOLATED_STAGE_ERROR"
+            },
+            {
+              "id": "ab39cf24-34e7-5fac-ab95-a0148abed867",
+              "name": "severity",
+              "type": "string",
+              "value": "ERROR"
+            },
+            {
+              "id": "4a8ba4b8-30b3-5eaa-a837-0a5f7880f977",
+              "name": "reason_codes",
+              "type": "array",
+              "value": []
+            },
+            {
+              "id": "e6d2ec4f-1bb5-529a-82a3-17a10d0898a1",
+              "name": "error_code",
+              "type": "string",
+              "value": "LEDGER_GATEWAY_TIMEOUT"
+            },
+            {
+              "id": "8d848028-7898-58a0-94a9-380e1a688cd8",
+              "name": "failed_stage",
+              "type": "string",
+              "value": "04-sub-ledger-and-approval-dispatch"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4e3eb7d5-efc4-5408-8491-23d15d83d45a",
+      "name": "Combine Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        110
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": []
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "f6f0f8d6-5384-5855-8a68-72002f517213",
+      "name": "Format Ops Notification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        110
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const ev = $input.item.json || {};\nconst severity = String(ev.severity || 'INFO').toUpperCase();\nconst rawReasons = typeof ev.reason_codes === 'string' ? JSON.parse(ev.reason_codes) : ev.reason_codes;\nconst reasonList = Array.isArray(rawReasons) ? rawReasons : [];\nconst reasons = reasonList.join(', ');\nconst errPart = ev.error_code ? ` | error=${ev.error_code} in ${ev.failed_stage || 'unknown'}` : '';\nconst summary = `[${severity}] ${ev.dispatch_status || 'UNKNOWN'} | corr=${ev.correlation_id} | ${ev.vendor_id || 'N/A'} ${ev.invoice_number || 'N/A'} | decision=${ev.decision || 'N/A'}${reasons ? ` | reasons=${reasons}` : ''}${errPart}`;\n\nreturn {\n  json: {\n    correlation_id: ev.correlation_id,\n    vendor_id: ev.vendor_id || 'N/A',\n    invoice_number: ev.invoice_number || 'N/A',\n    decision: ev.decision || 'N/A',\n    reason_codes: reasonList,\n    error_code: ev.error_code || '',\n    severity,\n    channel: severity === 'ERROR' ? '#ap-incidents' : '#ap-intake-feed',\n    email_to: severity === 'ERROR' ? 'ap-oncall@northwind-supply.example.com' : 'ap-desk@northwind-supply.example.com',\n    message: summary,\n    dispatch_status: ev.dispatch_status || 'UNKNOWN',\n  }\n};"
+      }
+    },
+    {
+      "id": "2c99b22e-d006-50ab-89d1-655fa5b3b28d",
+      "name": "If Incident Severity?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        940,
+        110
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "e7c9d749-8886-5bdd-ada0-c51136ad461b",
+              "leftValue": "={{ $json.severity }}",
+              "rightValue": "ERROR",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f7d8891f-83f4-5ebf-b73e-795170848eed",
+      "name": "Route On-Call Channel",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1160,
+        40
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b24fb8e5-396f-57af-a6ef-69a8e7a30034",
+              "name": "delivery_mode",
+              "type": "string",
+              "value": "PAGER_AND_SLACK"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "4f4b48fb-748e-552b-877e-6ca17ec0e8ca",
+      "name": "Route Standard Feed",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1160,
+        200
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0884c412-2155-5a5f-99c5-78679737f3c8",
+              "name": "delivery_mode",
+              "type": "string",
+              "value": "SLACK_FEED"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "e3dc5df0-8ff3-5505-8205-f6de4fcddb91",
+      "name": "Return Contract",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1380,
+        110
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "35995acf-e38f-5de1-9789-59d3cbee8f41",
+              "name": "correlation_id",
+              "type": "string",
+              "value": "={{ $json.correlation_id }}"
+            },
+            {
+              "id": "a9205228-e191-5368-8d97-267791f4a05d",
+              "name": "decision",
+              "type": "string",
+              "value": "={{ $json.decision }}"
+            },
+            {
+              "id": "ca252b5e-856e-5590-af11-87efc5e93845",
+              "name": "dispatch_status",
+              "type": "string",
+              "value": "={{ $json.dispatch_status }}"
+            },
+            {
+              "id": "5afafb71-52a6-5db0-8b56-82e0b43e3bc3",
+              "name": "channel",
+              "type": "string",
+              "value": "={{ $json.channel }}"
+            },
+            {
+              "id": "922ac69c-8041-5d22-9fff-7d83d21f22f6",
+              "name": "delivery_mode",
+              "type": "string",
+              "value": "={{ $json.delivery_mode }}"
+            },
+            {
+              "id": "1b2b90d0-541d-5834-ba6e-52cd538361d2",
+              "name": "message",
+              "type": "string",
+              "value": "={{ $json.message }}"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Test Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Input": {
+      "main": [
+        [
+          {
+            "node": "Combine Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Combine Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Input": {
+      "main": [
+        [
+          {
+            "node": "Format Ops Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Ops Notification": {
+      "main": [
+        [
+          {
+            "node": "If Incident Severity?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Incident Severity?": {
+      "main": [
+        [
+          {
+            "node": "Route On-Call Channel",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Route Standard Feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route On-Call Channel": {
+      "main": [
+        [
+          {
+            "node": "Return Contract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Standard Feed": {
+      "main": [
+        [
+          {
+            "node": "Return Contract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "REPLACE_WITH_99_ERROR_WORKFLOW_ID"
+  },
+  "tags": [
+    {
+      "name": "architecture-modular"
+    },
+    {
+      "name": "folder-invoice-intake"
+    }
+  ]
+}

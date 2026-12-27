@@ -1,0 +1,1199 @@
+{
+  "name": "00 \u2014 Invoice Intake Orchestrator (Modular Folder)",
+  "nodes": [
+    {
+      "id": "349dbec6-6966-52e5-9b65-79f328322b77",
+      "name": "Orchestrator Contract Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -180
+      ],
+      "parameters": {
+        "content": "## 00 Orchestrator: Thin Parent With Isolation Joints\nEvery sub-workflow call uses typed inputs (defineBelow) + onError='continueErrorOutput' so a child failure alerts ops and never aborts sibling invoices in the batch.",
+        "width": 1980,
+        "height": 140,
+        "color": 4
+      }
+    },
+    {
+      "id": "36d44614-6812-5c8d-bd13-a474871ca13e",
+      "name": "Webhook Invoice Intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        60
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "northwind-invoice-modular",
+        "authentication": "none",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "7b85896e-5a36-556c-b221-d1b2cbc858ad",
+      "name": "Manual Trigger Batch",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        240
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "9afa4e1f-5271-58c9-80a4-fea9f46369e6",
+      "name": "Load Synthetic Fixture",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        240
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c32de7f7-f0f7-5c04-ab0d-9d98368b18ab",
+              "name": "correlation_id",
+              "type": "string",
+              "value": "corr-20261227-001"
+            },
+            {
+              "id": "bef21379-403c-502e-9b17-73d5d50ece6a",
+              "name": "source_channel",
+              "type": "string",
+              "value": "webhook"
+            },
+            {
+              "id": "4aa8a8f2-9a23-58d4-ad5a-ffc1925be3e5",
+              "name": "vendor_id",
+              "type": "string",
+              "value": "VEND-101"
+            },
+            {
+              "id": "8269e350-db1c-5225-a6fc-c9295fe4895a",
+              "name": "invoice_number",
+              "type": "string",
+              "value": "INV-2026-0101"
+            },
+            {
+              "id": "ffcfa4c9-758b-58dc-b6c6-b7a2bb10785a",
+              "name": "po_number",
+              "type": "string",
+              "value": "PO-2026-4401"
+            },
+            {
+              "id": "2d71b805-fc24-5d44-8157-07cb51fea99b",
+              "name": "invoice_date",
+              "type": "string",
+              "value": "2026-12-20"
+            },
+            {
+              "id": "7c2ef32c-ef4b-5380-bd41-8fc5181d5b68",
+              "name": "due_date",
+              "type": "string",
+              "value": "2027-01-19"
+            },
+            {
+              "id": "def4cb15-3221-509c-80cd-8ac263116113",
+              "name": "currency",
+              "type": "string",
+              "value": "USD"
+            },
+            {
+              "id": "50b9f592-af81-5d16-baa5-70ef434371b1",
+              "name": "tax_amount",
+              "type": "number",
+              "value": 128.8
+            },
+            {
+              "id": "5139fc24-c267-5b41-9e8f-18a0cb8eff2c",
+              "name": "total_amount",
+              "type": "number",
+              "value": 1738.8
+            },
+            {
+              "id": "ca792376-15db-5ec7-94a5-f31cc7d76176",
+              "name": "lines",
+              "type": "array",
+              "value": [
+                {
+                  "sku": "BOX-12X12",
+                  "qty": 400,
+                  "unit_price": 3.5
+                },
+                {
+                  "sku": "TAPE-2IN",
+                  "qty": 50,
+                  "unit_price": 4.2
+                }
+              ]
+            },
+            {
+              "id": "56125782-3d47-54dd-8540-955c762b73c3",
+              "name": "simulate_ledger_failure",
+              "type": "boolean",
+              "value": false
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c3525e4b-fd86-562f-a0cc-c616e5d0159c",
+      "name": "Unwrap Incoming Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        140
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const first = $input.first()?.json || {};\nconst payload = (first.body && typeof first.body === 'object') ? first.body : first;\nconst batchRunId = String(payload.batch_run_id || first.batch_run_id || `run-${Date.now()}`);\n\nlet list;\nif (Array.isArray(payload)) {\n  list = payload;\n} else if (Array.isArray(payload.invoices)) {\n  list = payload.invoices;\n} else {\n  list = [payload];\n}\n\nreturn list.map((inv) => ({\n  json: {\n    ...inv,\n    batch_run_id: String(inv.batch_run_id || batchRunId),\n  },\n}));"
+      }
+    },
+    {
+      "id": "a5ff0728-99ff-5a1e-bf69-d91843224b76",
+      "name": "Loop Over Invoices",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        660,
+        140
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "3865c96e-13f9-5585-b959-110123b49a17",
+      "name": "Call 01 Normalize & Validate",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        900,
+        140
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_01_NORMALIZE_VALIDATE_ID",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "batch_run_id": "={{ $json.batch_run_id }}",
+            "correlation_id": "={{ $json.correlation_id }}",
+            "source_channel": "={{ $json.source_channel }}",
+            "vendor_id": "={{ $json.vendor_id }}",
+            "invoice_number": "={{ $json.invoice_number }}",
+            "po_number": "={{ $json.po_number }}",
+            "invoice_date": "={{ $json.invoice_date }}",
+            "due_date": "={{ $json.due_date }}",
+            "currency": "={{ $json.currency }}",
+            "tax_amount": "={{ $json.tax_amount }}",
+            "total_amount": "={{ $json.total_amount }}",
+            "lines": "={{ $json.lines }}",
+            "simulate_ledger_failure": "={{ $json.simulate_ledger_failure || false }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "batch_run_id",
+              "displayName": "batch_run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "correlation_id",
+              "displayName": "correlation_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "source_channel",
+              "displayName": "source_channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "vendor_id",
+              "displayName": "vendor_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "po_number",
+              "displayName": "po_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "invoice_date",
+              "displayName": "invoice_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "due_date",
+              "displayName": "due_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tax_amount",
+              "displayName": "tax_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "total_amount",
+              "displayName": "total_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "lines",
+              "displayName": "lines",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array"
+            },
+            {
+              "id": "simulate_ledger_failure",
+              "displayName": "simulate_ledger_failure",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "fed5db47-5505-5214-8ad4-908b92f3b67b",
+      "name": "If Valid Payload?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1140,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "5fd46620-2593-5868-a601-7a495f375cd6",
+              "leftValue": "={{ $json.decision }}",
+              "rightValue": "VALID_FOR_CHECK",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "468889ca-60ba-59c9-9dd4-76ee97883e76",
+      "name": "Call 02 Vendor & Duplicate",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1380,
+        60
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_02_VENDOR_DUPLICATE_ID",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "batch_run_id": "={{ $json.batch_run_id }}",
+            "correlation_id": "={{ $json.correlation_id }}",
+            "vendor_id": "={{ $json.vendor_id }}",
+            "invoice_number": "={{ $json.invoice_number }}",
+            "idempotency_key": "={{ $json.idempotency_key }}",
+            "po_number": "={{ $json.po_number }}",
+            "currency": "={{ $json.currency }}",
+            "total_amount": "={{ $json.total_amount }}",
+            "lines": "={{ $json.lines }}",
+            "simulate_ledger_failure": "={{ $json.simulate_ledger_failure }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "batch_run_id",
+              "displayName": "batch_run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "correlation_id",
+              "displayName": "correlation_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "vendor_id",
+              "displayName": "vendor_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "idempotency_key",
+              "displayName": "idempotency_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "po_number",
+              "displayName": "po_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "total_amount",
+              "displayName": "total_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "lines",
+              "displayName": "lines",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array"
+            },
+            {
+              "id": "simulate_ledger_failure",
+              "displayName": "simulate_ledger_failure",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "75e41b20-072a-56c3-9890-bd506599978f",
+      "name": "If Not Duplicate?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1620,
+        40
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "4268008e-8afb-5dd5-891f-e566ec359d92",
+              "leftValue": "={{ $json.decision }}",
+              "rightValue": "READY_FOR_PO_MATCH",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d6b44a1a-a405-542f-b743-15f62b1a3fc7",
+      "name": "Call 03 PO Match & Route",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1860,
+        20
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_03_PO_MATCH_ROUTE_ID",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "correlation_id": "={{ $json.correlation_id }}",
+            "vendor_id": "={{ $json.vendor_id }}",
+            "invoice_number": "={{ $json.invoice_number }}",
+            "po_number": "={{ $json.po_number }}",
+            "currency": "={{ $json.currency }}",
+            "total_amount": "={{ $json.total_amount }}",
+            "lines": "={{ $json.lines }}",
+            "vendor_flags": "={{ $json.vendor_flags }}",
+            "simulate_ledger_failure": "={{ $json.simulate_ledger_failure }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "correlation_id",
+              "displayName": "correlation_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "vendor_id",
+              "displayName": "vendor_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "po_number",
+              "displayName": "po_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "total_amount",
+              "displayName": "total_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "lines",
+              "displayName": "lines",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array"
+            },
+            {
+              "id": "vendor_flags",
+              "displayName": "vendor_flags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array"
+            },
+            {
+              "id": "simulate_ledger_failure",
+              "displayName": "simulate_ledger_failure",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "4aae1e3c-b99b-5f86-bc07-10da3b7a9096",
+      "name": "Call 04 Ledger & Approval",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2100,
+        20
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_04_LEDGER_DISPATCH_ID",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "correlation_id": "={{ $json.correlation_id }}",
+            "vendor_id": "={{ $json.vendor_id }}",
+            "invoice_number": "={{ $json.invoice_number }}",
+            "currency": "={{ $json.currency }}",
+            "total_amount": "={{ $json.total_amount }}",
+            "decision": "={{ $json.decision }}",
+            "review_queue": "={{ $json.review_queue }}",
+            "reason_codes": "={{ $json.reason_codes }}",
+            "variances": "={{ $json.variances }}",
+            "simulate_ledger_failure": "={{ $json.simulate_ledger_failure }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "correlation_id",
+              "displayName": "correlation_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "vendor_id",
+              "displayName": "vendor_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "total_amount",
+              "displayName": "total_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "review_queue",
+              "displayName": "review_queue",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "reason_codes",
+              "displayName": "reason_codes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array"
+            },
+            {
+              "id": "variances",
+              "displayName": "variances",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array"
+            },
+            {
+              "id": "simulate_ledger_failure",
+              "displayName": "simulate_ledger_failure",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "4fb16b15-3ff2-5fdd-951a-811fe95b2433",
+      "name": "Prepare Seam Error Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2100,
+        340
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const raw = $input.item.json || {};\nlet orig = {};\ntry {\n  orig = $('Loop Over Invoices').item.json || {};\n} catch (_) {\n  orig = raw;\n}\nconst errMsg = raw.error?.message || raw.message || 'SUBWORKFLOW_FAILED';\nconst errCode = errMsg.includes('LEDGER_GATEWAY_TIMEOUT') ? 'LEDGER_GATEWAY_TIMEOUT' : errMsg;\nreturn {\n  json: {\n    correlation_id: raw.correlation_id || orig.correlation_id || 'unknown',\n    vendor_id: raw.vendor_id || orig.vendor_id || 'UNKNOWN',\n    invoice_number: raw.invoice_number || orig.invoice_number || 'UNKNOWN',\n    decision: raw.decision || 'AUTO_APPROVE',\n    dispatch_status: 'ISOLATED_STAGE_ERROR',\n    severity: 'ERROR',\n    reason_codes: Array.isArray(raw.reason_codes) ? raw.reason_codes : [],\n    error_code: errCode,\n    failed_stage: raw.error?.node?.name || 'sub-workflow-seam',\n  }\n};"
+      }
+    },
+    {
+      "id": "8bf2ff78-c513-5ee5-87df-c8feb22b7390",
+      "name": "Call 05 Ops Notifier",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2360,
+        140
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_05_OPS_NOTIFIER_ID",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "correlation_id": "={{ $json.correlation_id }}",
+            "vendor_id": "={{ $json.vendor_id }}",
+            "invoice_number": "={{ $json.invoice_number }}",
+            "decision": "={{ $json.decision }}",
+            "dispatch_status": "={{ $json.dispatch_status }}",
+            "severity": "={{ $json.severity || 'INFO' }}",
+            "reason_codes": "={{ $json.reason_codes || [] }}",
+            "error_code": "={{ $json.error_code || '' }}",
+            "failed_stage": "={{ $json.failed_stage || '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "correlation_id",
+              "displayName": "correlation_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "vendor_id",
+              "displayName": "vendor_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "dispatch_status",
+              "displayName": "dispatch_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "severity",
+              "displayName": "severity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "reason_codes",
+              "displayName": "reason_codes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array"
+            },
+            {
+              "id": "error_code",
+              "displayName": "error_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "failed_stage",
+              "displayName": "failed_stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "0cc14c03-a220-580f-8abf-30a4418f6d30",
+      "name": "Log Notifier Fallback",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2600,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "81be739b-4895-5aa0-94d7-908c4e6eba9b",
+      "name": "Build Batch Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        -80
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const rows = $input.all().map((i) => i.json);\nconst counts = {};\nfor (const r of rows) {\n  const st = r.dispatch_status || 'UNKNOWN';\n  counts[st] = (counts[st] || 0) + 1;\n}\nreturn [{\n  json: {\n    architecture: 'modular-folder',\n    total_processed: rows.length,\n    counts,\n    items: rows.map((r) => ({\n      correlation_id: r.correlation_id,\n      decision: r.decision,\n      dispatch_status: r.dispatch_status,\n      reason_codes: r.reason_codes || [],\n      error_code: r.error_code || '',\n      channel: r.channel,\n      message: r.message,\n    })),\n  }\n}];"
+      }
+    },
+    {
+      "id": "dd2cba0a-8959-5b6b-946b-983b216062af",
+      "name": "Respond Batch Summary",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1140,
+        -80
+      ],
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Invoice Intake": {
+      "main": [
+        [
+          {
+            "node": "Unwrap Incoming Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger Batch": {
+      "main": [
+        [
+          {
+            "node": "Load Synthetic Fixture",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Synthetic Fixture": {
+      "main": [
+        [
+          {
+            "node": "Unwrap Incoming Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unwrap Incoming Payload": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Invoices": {
+      "main": [
+        [
+          {
+            "node": "Build Batch Summary",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call 01 Normalize & Validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Batch Summary": {
+      "main": [
+        [
+          {
+            "node": "Respond Batch Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 01 Normalize & Validate": {
+      "main": [
+        [
+          {
+            "node": "If Valid Payload?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Seam Error Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Valid Payload?": {
+      "main": [
+        [
+          {
+            "node": "Call 02 Vendor & Duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call 05 Ops Notifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 02 Vendor & Duplicate": {
+      "main": [
+        [
+          {
+            "node": "If Not Duplicate?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Seam Error Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Not Duplicate?": {
+      "main": [
+        [
+          {
+            "node": "Call 03 PO Match & Route",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call 05 Ops Notifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 03 PO Match & Route": {
+      "main": [
+        [
+          {
+            "node": "Call 04 Ledger & Approval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Seam Error Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 04 Ledger & Approval": {
+      "main": [
+        [
+          {
+            "node": "Call 05 Ops Notifier",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Seam Error Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Seam Error Payload": {
+      "main": [
+        [
+          {
+            "node": "Call 05 Ops Notifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 05 Ops Notifier": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Invoices",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Notifier Fallback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Notifier Fallback": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "REPLACE_WITH_99_ERROR_WORKFLOW_ID"
+  },
+  "tags": [
+    {
+      "name": "architecture-modular"
+    },
+    {
+      "name": "folder-invoice-intake"
+    }
+  ],
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

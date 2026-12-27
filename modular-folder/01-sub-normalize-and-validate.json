@@ -1,0 +1,477 @@
+{
+  "name": "01 \u2014 Sub: Normalize & Validate Invoice",
+  "nodes": [
+    {
+      "id": "d611bd5a-98d3-5d98-8245-b7ca0c878810",
+      "name": "Sub-01 Contract",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -140
+      ],
+      "parameters": {
+        "content": "## 01 Sub-Workflow: Normalize & Validate\nSingle responsibility: canonical field casing, ISO date verification, and integer-cent line-item arithmetic.",
+        "width": 1160,
+        "height": 120,
+        "color": 4
+      }
+    },
+    {
+      "id": "d14081fd-d86d-5a6a-a824-407c3428c70a",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        220
+      ],
+      "parameters": {
+        "inputDataMode": "defineBelow",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "batch_run_id",
+              "type": "string"
+            },
+            {
+              "name": "correlation_id",
+              "type": "string"
+            },
+            {
+              "name": "source_channel",
+              "type": "string"
+            },
+            {
+              "name": "vendor_id",
+              "type": "string"
+            },
+            {
+              "name": "invoice_number",
+              "type": "string"
+            },
+            {
+              "name": "po_number",
+              "type": "string"
+            },
+            {
+              "name": "invoice_date",
+              "type": "string"
+            },
+            {
+              "name": "due_date",
+              "type": "string"
+            },
+            {
+              "name": "currency",
+              "type": "string"
+            },
+            {
+              "name": "tax_amount",
+              "type": "number"
+            },
+            {
+              "name": "total_amount",
+              "type": "number"
+            },
+            {
+              "name": "lines",
+              "type": "array"
+            },
+            {
+              "name": "simulate_ledger_failure",
+              "type": "boolean"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cfc20bcb-351f-54d8-8f91-a0002ea227c0",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "6d235820-d137-5ebd-aed3-b33f0c2ba685",
+      "name": "Test Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3d6009f2-8ef9-529b-a9d0-f204afd2d16e",
+              "name": "batch_run_id",
+              "type": "string",
+              "value": "standalone-test-01"
+            },
+            {
+              "id": "4cd91649-ccef-5ea7-81ab-4116eae565a8",
+              "name": "correlation_id",
+              "type": "string",
+              "value": "corr-20261227-001"
+            },
+            {
+              "id": "73edea28-3e12-5a1f-833f-21d4cfe1856f",
+              "name": "source_channel",
+              "type": "string",
+              "value": "webhook"
+            },
+            {
+              "id": "5fdd22ee-4845-57be-8ad2-d679d9b9be25",
+              "name": "vendor_id",
+              "type": "string",
+              "value": "VEND-101"
+            },
+            {
+              "id": "637bbb2e-4663-5c73-a57b-ee13e3041a20",
+              "name": "invoice_number",
+              "type": "string",
+              "value": "INV-2026-0101"
+            },
+            {
+              "id": "3071387b-af46-57a1-a98b-66c6e13121c7",
+              "name": "po_number",
+              "type": "string",
+              "value": "PO-2026-4401"
+            },
+            {
+              "id": "499e3553-5d1d-5682-add0-8d7f06298a8a",
+              "name": "invoice_date",
+              "type": "string",
+              "value": "2026-12-20"
+            },
+            {
+              "id": "40ccd38a-f2f4-58d5-ace5-90608d903df2",
+              "name": "due_date",
+              "type": "string",
+              "value": "2027-01-19"
+            },
+            {
+              "id": "6e3eda2b-b182-5ea7-8b47-36a0cb9bc63a",
+              "name": "currency",
+              "type": "string",
+              "value": "USD"
+            },
+            {
+              "id": "0d97c0c5-6eb9-58fa-a502-497cc9140059",
+              "name": "tax_amount",
+              "type": "number",
+              "value": 128.8
+            },
+            {
+              "id": "9d502118-38d3-5627-9d59-0d5ee1b4c038",
+              "name": "total_amount",
+              "type": "number",
+              "value": 1738.8
+            },
+            {
+              "id": "cd2113d3-3fcf-53fd-8bae-618e672c864e",
+              "name": "lines",
+              "type": "array",
+              "value": [
+                {
+                  "sku": "BOX-12X12",
+                  "qty": 400,
+                  "unit_price": 3.5
+                },
+                {
+                  "sku": "TAPE-2IN",
+                  "qty": 50,
+                  "unit_price": 4.2
+                }
+              ]
+            },
+            {
+              "id": "fd759ad7-9aca-5900-80d3-dbc303ab38b2",
+              "name": "simulate_ledger_failure",
+              "type": "boolean",
+              "value": false
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7a1856a2-1d8f-5da7-8817-bc8885c384c2",
+      "name": "Combine Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        110
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": []
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "45440fb4-771b-5e51-ac40-bf722efe533a",
+      "name": "Normalize & Validate Invoice",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        110
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const raw = $input.item.json || {};\n\nfunction isValidIsoDate(str) {\n  if (typeof str !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(str.trim())) return false;\n  const [y, m, d] = str.trim().split('-').map(Number);\n  if (m < 1 || m > 12 || d < 1 || d > 31) return false;\n  const dt = new Date(Date.UTC(y, m - 1, d));\n  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;\n}\n\nfunction toCents(val) {\n  const num = Number(val);\n  if (!Number.isFinite(num)) return NaN;\n  return Math.round(num * 100);\n}\n\nconst batch_run_id = String(raw.batch_run_id || 'default-run').trim();\nconst correlation_id = String(raw.correlation_id || `corr-${Date.now()}`).trim();\nconst source_channel = String(raw.source_channel || 'webhook').trim().toLowerCase();\nconst vendor_id = String(raw.vendor_id || '').trim().toUpperCase();\nconst invoice_number = String(raw.invoice_number || '').trim().toUpperCase();\nconst po_number = String(raw.po_number || '').trim().toUpperCase();\nconst invoice_date = String(raw.invoice_date || '').trim();\nconst due_date = String(raw.due_date || '').trim();\nconst currency = String(raw.currency || '').trim().toUpperCase();\nconst rawLines = typeof raw.lines === 'string' ? JSON.parse(raw.lines) : raw.lines;\nconst lines = Array.isArray(rawLines) ? rawLines : [];\n\nconst reason_codes = [];\nconst required = { vendor_id, invoice_number, po_number, invoice_date, due_date, currency };\nfor (const [k, v] of Object.entries(required)) {\n  if (!v) {\n    if (!reason_codes.includes('MISSING_REQUIRED_FIELD')) reason_codes.push('MISSING_REQUIRED_FIELD');\n  }\n}\nif (lines.length === 0 && !reason_codes.includes('MISSING_REQUIRED_FIELD')) {\n  reason_codes.push('MISSING_REQUIRED_FIELD');\n}\n\nif ((invoice_date && !isValidIsoDate(invoice_date)) || (due_date && !isValidIsoDate(due_date))) {\n  reason_codes.push('INVALID_ISO_DATE');\n}\n\nlet computed_subtotal_cents = 0;\nlet math_valid = true;\nconst normalized_lines = [];\n\nfor (const line of lines) {\n  const qty = Number(line.qty);\n  const unit_price_cents = toCents(line.unit_price);\n  const sku = String(line.sku || '').trim().toUpperCase();\n  if (!sku || !Number.isFinite(qty) || qty <= 0 || !Number.isFinite(unit_price_cents) || unit_price_cents < 0) {\n    math_valid = false;\n  } else {\n    const line_cents = Math.round(qty * unit_price_cents);\n    computed_subtotal_cents += line_cents;\n    normalized_lines.push({\n      sku,\n      qty,\n      unit_price: Number((unit_price_cents / 100).toFixed(2)),\n      line_total: Number((line_cents / 100).toFixed(2)),\n    });\n  }\n}\n\nconst tax_cents = toCents(raw.tax_amount ?? 0);\nconst total_cents = toCents(raw.total_amount);\n\nif (!math_valid || !Number.isFinite(tax_cents) || !Number.isFinite(total_cents) || (computed_subtotal_cents + tax_cents !== total_cents)) {\n  reason_codes.push('TOTAL_MATH_MISMATCH');\n}\n\nconst idempotency_key = `${vendor_id}::${invoice_number}`;\nconst decision = reason_codes.length > 0 ? 'REJECT_INVALID' : 'VALID_FOR_CHECK';\n\nreturn {\n  json: {\n    batch_run_id,\n    scenario_id: raw.scenario_id || null,\n    correlation_id,\n    source_channel,\n    vendor_id,\n    invoice_number,\n    po_number,\n    invoice_date,\n    due_date,\n    currency,\n    subtotal_amount: Number((computed_subtotal_cents / 100).toFixed(2)),\n    tax_amount: Number.isFinite(tax_cents) ? Number((tax_cents / 100).toFixed(2)) : 0,\n    total_amount: Number.isFinite(total_cents) ? Number((total_cents / 100).toFixed(2)) : 0,\n    lines: normalized_lines,\n    idempotency_key,\n    simulate_ledger_failure: Boolean(raw.simulate_ledger_failure === true || raw.simulate_ledger_failure === 'true'),\n    decision,\n    reason_codes,\n  }\n};"
+      }
+    },
+    {
+      "id": "853c7f93-dea0-5923-94c5-b996ebbd16ef",
+      "name": "If Payload Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        940,
+        110
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "483cb241-5ad2-50fc-9337-20949ba8c65f",
+              "leftValue": "={{ $json.decision }}",
+              "rightValue": "VALID_FOR_CHECK",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "3a07262f-1dd9-5182-8828-1ac69b97e85e",
+      "name": "Tag Rejected Dispatch",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1160,
+        220
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "34c324dc-2701-5471-b751-a2ce5636e03f",
+              "name": "dispatch_status",
+              "type": "string",
+              "value": "REJECTED_BEFORE_MATCH"
+            },
+            {
+              "id": "4106589c-1a6e-5ce6-ae23-825b4892ed04",
+              "name": "severity",
+              "type": "string",
+              "value": "WARN"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "a311a1e0-8322-5470-9887-1245d1409822",
+      "name": "Return Contract",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1380,
+        110
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "100be35d-73da-51f8-a054-8e42e5d1a293",
+              "name": "batch_run_id",
+              "type": "string",
+              "value": "={{ $json.batch_run_id }}"
+            },
+            {
+              "id": "2687010e-8317-5d8a-b32b-9d1790c5f43f",
+              "name": "correlation_id",
+              "type": "string",
+              "value": "={{ $json.correlation_id }}"
+            },
+            {
+              "id": "c8e38c94-d9f2-5b2a-be56-6e7e523c0a5f",
+              "name": "vendor_id",
+              "type": "string",
+              "value": "={{ $json.vendor_id }}"
+            },
+            {
+              "id": "abccff96-5d87-5277-b2a8-c920d6e432f8",
+              "name": "invoice_number",
+              "type": "string",
+              "value": "={{ $json.invoice_number }}"
+            },
+            {
+              "id": "6c629974-e872-587b-ba7a-e920ef308d2f",
+              "name": "idempotency_key",
+              "type": "string",
+              "value": "={{ $json.idempotency_key }}"
+            },
+            {
+              "id": "fff0fcb3-0cd5-57b2-92d4-bf9761de658f",
+              "name": "po_number",
+              "type": "string",
+              "value": "={{ $json.po_number }}"
+            },
+            {
+              "id": "91731086-0303-5dbb-8908-7cef2720b418",
+              "name": "currency",
+              "type": "string",
+              "value": "={{ $json.currency }}"
+            },
+            {
+              "id": "c3cf2749-8bf7-52ff-b43c-1e8347c1cb76",
+              "name": "total_amount",
+              "type": "number",
+              "value": "={{ $json.total_amount }}"
+            },
+            {
+              "id": "205adf47-27d9-5ba9-bb26-518bdd3e1403",
+              "name": "decision",
+              "type": "string",
+              "value": "={{ $json.decision }}"
+            },
+            {
+              "id": "e2a106ed-d3f5-5a8b-9902-c17dde330cbe",
+              "name": "dispatch_status",
+              "type": "string",
+              "value": "={{ $json.dispatch_status || 'PENDING' }}"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Test Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Input": {
+      "main": [
+        [
+          {
+            "node": "Combine Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Combine Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Input": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Validate Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize & Validate Invoice": {
+      "main": [
+        [
+          {
+            "node": "If Payload Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Payload Valid?": {
+      "main": [
+        [
+          {
+            "node": "Return Contract",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tag Rejected Dispatch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag Rejected Dispatch": {
+      "main": [
+        [
+          {
+            "node": "Return Contract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "REPLACE_WITH_99_ERROR_WORKFLOW_ID"
+  },
+  "tags": [
+    {
+      "name": "architecture-modular"
+    },
+    {
+      "name": "folder-invoice-intake"
+    }
+  ]
+}

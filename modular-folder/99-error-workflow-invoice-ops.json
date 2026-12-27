@@ -1,0 +1,243 @@
+{
+  "name": "99 \u2014 Error Workflow: Invoice Ops Incident Catcher",
+  "nodes": [
+    {
+      "id": "96c689a3-0278-5de3-930b-6ac166414169",
+      "name": "Error Workflow Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -140
+      ],
+      "parameters": {
+        "content": "## 99 Dedicated Error Workflow\nWired via settings.errorWorkflow across the folder to catch any unexpected runtime crash and reuse 05 Ops Notifier.",
+        "width": 1020,
+        "height": 120,
+        "color": 3
+      }
+    },
+    {
+      "id": "805b00b8-8685-5eed-a477-79b663ca2182",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        100
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "73a34f59-11e7-5021-8d7e-d3d14c01028e",
+      "name": "Extract Incident Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        100
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const err = $input.item.json || {};\nconst exec = err.execution || {};\nconst wf = err.workflow || {};\nreturn {\n  json: {\n    correlation_id: exec.customData?.correlation_id || `exec-${exec.id || 'unknown'}`,\n    vendor_id: exec.customData?.vendor_id || 'UNKNOWN',\n    invoice_number: exec.customData?.invoice_number || 'UNKNOWN',\n    decision: 'UNHANDLED_EXECUTION_ERROR',\n    dispatch_status: 'WORKFLOW_CRASH_ALERT',\n    severity: 'ERROR',\n    reason_codes: [],\n    error_code: exec.error?.message || 'UNSPECIFIED_ERROR',\n    failed_stage: `${wf.name || 'unknown'} :: ${exec.lastNodeExecuted || 'unknown'}`,\n  }\n};"
+      }
+    },
+    {
+      "id": "bb2dfdc2-1db5-5fac-8bb1-57a77668ad3e",
+      "name": "Call 05 Ops Notifier",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        500,
+        100
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_05_OPS_NOTIFIER_ID",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "correlation_id": "={{ $json.correlation_id }}",
+            "vendor_id": "={{ $json.vendor_id }}",
+            "invoice_number": "={{ $json.invoice_number }}",
+            "decision": "={{ $json.decision }}",
+            "dispatch_status": "={{ $json.dispatch_status }}",
+            "severity": "={{ $json.severity }}",
+            "reason_codes": "={{ $json.reason_codes }}",
+            "error_code": "={{ $json.error_code }}",
+            "failed_stage": "={{ $json.failed_stage }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "correlation_id",
+              "displayName": "correlation_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "vendor_id",
+              "displayName": "vendor_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "dispatch_status",
+              "displayName": "dispatch_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "severity",
+              "displayName": "severity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "reason_codes",
+              "displayName": "reason_codes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array"
+            },
+            {
+              "id": "error_code",
+              "displayName": "error_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "failed_stage",
+              "displayName": "failed_stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "9a15dd23-48b5-58e5-a8d7-3ee83c64e334",
+      "name": "Incident Recorded",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        760,
+        60
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "3220d3f5-d9bc-5e38-ad6f-67aae3a651f3",
+      "name": "Fallback Error Log",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        760,
+        200
+      ],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract Incident Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Incident Context": {
+      "main": [
+        [
+          {
+            "node": "Call 05 Ops Notifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 05 Ops Notifier": {
+      "main": [
+        [
+          {
+            "node": "Incident Recorded",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fallback Error Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "architecture-modular"
+    },
+    {
+      "name": "folder-invoice-intake"
+    }
+  ]
+}

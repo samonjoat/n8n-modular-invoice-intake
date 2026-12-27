@@ -1,0 +1,47 @@
+[
+  {
+    "vendor_id": "VEND-101",
+    "legal_name": "Apex Packaging LLC",
+    "status": "ACTIVE",
+    "currency": "USD",
+    "payment_terms": "NET_30",
+    "bank_change_pending": false,
+    "contact_email": "billing@apex-packaging.example.com"
+  },
+  {
+    "vendor_id": "VEND-102",
+    "legal_name": "Beacon Freight Systems",
+    "status": "ACTIVE",
+    "currency": "USD",
+    "payment_terms": "NET_30",
+    "bank_change_pending": false,
+    "contact_email": "ar@beacon-freight.example.com"
+  },
+  {
+    "vendor_id": "VEND-103",
+    "legal_name": "Cedar Office Goods",
+    "status": "ACTIVE",
+    "currency": "USD",
+    "payment_terms": "NET_15",
+    "bank_change_pending": false,
+    "contact_email": "invoices@cedar-goods.example.com"
+  },
+  {
+    "vendor_id": "VEND-104",
+    "legal_name": "Delta Industrial Parts",
+    "status": "SUSPENDED",
+    "currency": "USD",
+    "payment_terms": "NET_30",
+    "bank_change_pending": true,
+    "contact_email": "finance@delta-parts.example.com"
+  },
+  {
+    "vendor_id": "VEND-105",
+    "legal_name": "Harbor Lab Supplies",
+    "status": "ACTIVE",
+    "currency": "USD",
+    "payment_terms": "NET_30",
+    "bank_change_pending": false,
+    "contact_email": "accounts@harbor-lab.example.com"
+  }
+]

@@ -1,0 +1,134 @@
+[
+  {
+    "scenario_id": "S01_CLEAN_AUTO_APPROVE",
+    "source_channel": "webhook",
+    "correlation_id": "corr-20261227-001",
+    "vendor_id": "VEND-101",
+    "invoice_number": "INV-2026-0101",
+    "po_number": "PO-2026-4401",
+    "invoice_date": "2026-12-20",
+    "due_date": "2027-01-19",
+    "currency": "USD",
+    "tax_amount": 128.80,
+    "total_amount": 1738.80,
+    "lines": [
+      { "sku": "BOX-12X12", "qty": 400, "unit_price": 3.50 },
+      { "sku": "TAPE-2IN", "qty": 50, "unit_price": 4.20 }
+    ]
+  },
+  {
+    "scenario_id": "S02_OVER_THRESHOLD_REVIEW",
+    "source_channel": "email_parser",
+    "correlation_id": "corr-20261227-002",
+    "vendor_id": "VEND-102",
+    "invoice_number": "INV-2026-0102",
+    "po_number": "PO-2026-4402",
+    "invoice_date": "2026-12-21",
+    "due_date": "2027-01-20",
+    "currency": "USD",
+    "tax_amount": 360.00,
+    "total_amount": 4860.00,
+    "lines": [
+      { "sku": "FRT-LTL-MW", "qty": 10, "unit_price": 450.00 }
+    ]
+  },
+  {
+    "scenario_id": "S03_MATH_DISCREPANCY_REJECT",
+    "source_channel": "portal",
+    "correlation_id": "corr-20261227-003",
+    "vendor_id": "VEND-103",
+    "invoice_number": "INV-2026-0103",
+    "po_number": "PO-2026-4403",
+    "invoice_date": "2026-12-21",
+    "due_date": "2027-01-05",
+    "currency": "USD",
+    "tax_amount": 80.00,
+    "total_amount": 1180.00,
+    "lines": [
+      { "sku": "TONER-BLK", "qty": 20, "unit_price": 50.00 }
+    ]
+  },
+  {
+    "scenario_id": "S04_DUPLICATE_WHITESPACE_BLOCK",
+    "source_channel": "email_parser",
+    "correlation_id": "corr-20261227-004",
+    "vendor_id": "vend-101",
+    "invoice_number": "  inv-2026-0101  ",
+    "po_number": "PO-2026-4401",
+    "invoice_date": "2026-12-20",
+    "due_date": "2027-01-19",
+    "currency": "USD",
+    "tax_amount": 128.80,
+    "total_amount": 1738.80,
+    "lines": [
+      { "sku": "BOX-12X12", "qty": 400, "unit_price": 3.50 },
+      { "sku": "TAPE-2IN", "qty": 50, "unit_price": 4.20 }
+    ]
+  },
+  {
+    "scenario_id": "S05_SUSPENDED_VENDOR_BANK_HOLD",
+    "source_channel": "webhook",
+    "correlation_id": "corr-20261227-005",
+    "vendor_id": "VEND-104",
+    "invoice_number": "INV-2026-0105",
+    "po_number": "PO-2026-4405",
+    "invoice_date": "2026-12-22",
+    "due_date": "2027-01-21",
+    "currency": "USD",
+    "tax_amount": 84.00,
+    "total_amount": 1134.00,
+    "lines": [
+      { "sku": "VALVE-SS2", "qty": 5, "unit_price": 210.00 }
+    ]
+  },
+  {
+    "scenario_id": "S06_PO_PRICE_VARIANCE_REVIEW",
+    "source_channel": "portal",
+    "correlation_id": "corr-20261227-006",
+    "vendor_id": "VEND-103",
+    "invoice_number": "INV-2026-0106",
+    "po_number": "PO-2026-4403",
+    "invoice_date": "2026-12-22",
+    "due_date": "2027-01-06",
+    "currency": "USD",
+    "tax_amount": 90.40,
+    "total_amount": 1220.40,
+    "lines": [
+      { "sku": "TONER-BLK", "qty": 20, "unit_price": 56.50 }
+    ]
+  },
+  {
+    "scenario_id": "S07_MALFORMED_PAYLOAD_REJECT",
+    "source_channel": "email_parser",
+    "correlation_id": "corr-20261227-007",
+    "vendor_id": "VEND-105",
+    "invoice_number": "INV-2026-0107",
+    "po_number": "",
+    "invoice_date": "2026-13-45",
+    "due_date": "2027-01-15",
+    "currency": "USD",
+    "tax_amount": 0,
+    "total_amount": 100.00,
+    "lines": [
+      { "sku": "GLOVE-NIT-L", "qty": 1, "unit_price": 100.00 }
+    ]
+  },
+  {
+    "scenario_id": "S08_DOWNSTREAM_LEDGER_OUTAGE",
+    "source_channel": "webhook",
+    "correlation_id": "corr-20261227-008",
+    "vendor_id": "VEND-105",
+    "invoice_number": "INV-2026-0108",
+    "po_number": "PO-2026-4404",
+    "invoice_date": "2026-12-23",
+    "due_date": "2027-01-22",
+    "currency": "USD",
+    "tax_amount": 97.60,
+    "total_amount": 1317.60,
+    "simulate_ledger_failure": true,
+    "lines": [
+      { "sku": "GLOVE-NIT-L", "qty": 15, "unit_price": 62.00 },
+      { "sku": "LABEL-THERM", "qty": 20, "unit_price": 14.50 }
+    ]
+  }
+]

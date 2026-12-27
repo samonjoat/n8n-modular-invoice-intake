@@ -1,0 +1,412 @@
+{
+  "name": "02 \u2014 Sub: Vendor Registry & Duplicate Check",
+  "nodes": [
+    {
+      "id": "8a5b0f14-558a-524a-8c13-f1aea423a47a",
+      "name": "Sub-02 Contract",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -140
+      ],
+      "parameters": {
+        "content": "## 02 Sub-Workflow: Vendor Registry & Duplicate Guard\nSingle responsibility: idempotency key deduplication and active/suspended/bank-change vendor screening.",
+        "width": 1160,
+        "height": 120,
+        "color": 5
+      }
+    },
+    {
+      "id": "abf1f691-8420-5e0e-a572-e5f33a81d6a7",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        220
+      ],
+      "parameters": {
+        "inputDataMode": "defineBelow",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "batch_run_id",
+              "type": "string"
+            },
+            {
+              "name": "correlation_id",
+              "type": "string"
+            },
+            {
+              "name": "vendor_id",
+              "type": "string"
+            },
+            {
+              "name": "invoice_number",
+              "type": "string"
+            },
+            {
+              "name": "idempotency_key",
+              "type": "string"
+            },
+            {
+              "name": "po_number",
+              "type": "string"
+            },
+            {
+              "name": "currency",
+              "type": "string"
+            },
+            {
+              "name": "total_amount",
+              "type": "number"
+            },
+            {
+              "name": "lines",
+              "type": "array"
+            },
+            {
+              "name": "simulate_ledger_failure",
+              "type": "boolean"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "5581697f-4b98-5c86-851d-86548e03a9fd",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "8e2f68b4-b1b5-50d7-ae62-ab56da3ecebd",
+      "name": "Test Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "388ac6a6-0134-5908-9bcd-350905bc4f44",
+              "name": "batch_run_id",
+              "type": "string",
+              "value": "standalone-test-02"
+            },
+            {
+              "id": "93488315-307e-5572-a076-02a654eb3871",
+              "name": "correlation_id",
+              "type": "string",
+              "value": "corr-test-02"
+            },
+            {
+              "id": "d5fa0e4e-68c5-5996-9e0c-d339e096e939",
+              "name": "vendor_id",
+              "type": "string",
+              "value": "VEND-104"
+            },
+            {
+              "id": "0cd4eb25-7dd3-5007-bf16-800e857995a9",
+              "name": "invoice_number",
+              "type": "string",
+              "value": "INV-2026-0105"
+            },
+            {
+              "id": "a7018a17-6bc6-52e4-b023-c7004337b943",
+              "name": "idempotency_key",
+              "type": "string",
+              "value": "VEND-104::INV-2026-0105"
+            },
+            {
+              "id": "2483424f-73cb-5d73-8c74-4db814b7395e",
+              "name": "po_number",
+              "type": "string",
+              "value": "PO-2026-4405"
+            },
+            {
+              "id": "86e460be-b321-5532-af3f-e3723b46f3f7",
+              "name": "currency",
+              "type": "string",
+              "value": "USD"
+            },
+            {
+              "id": "2e38c315-b47f-5c7a-bed7-340ad69bc69e",
+              "name": "total_amount",
+              "type": "number",
+              "value": 1134.0
+            },
+            {
+              "id": "fbb25c41-7865-556a-ace3-8d5a38b4c26b",
+              "name": "lines",
+              "type": "array",
+              "value": [
+                {
+                  "sku": "VALVE-SS2",
+                  "qty": 5,
+                  "unit_price": 210.0
+                }
+              ]
+            },
+            {
+              "id": "3229adc8-f9b2-56b8-a33d-bb1a03693399",
+              "name": "simulate_ledger_failure",
+              "type": "boolean",
+              "value": false
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b254d8b4-2eba-5f93-ba96-70561653ab0a",
+      "name": "Combine Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        110
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": []
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "a35f0105-92f8-51ca-a194-eff4bb527ca9",
+      "name": "Check Vendor Registry & Duplicates",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        110
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const VENDORS = [\n  {\n    \"vendor_id\": \"VEND-101\",\n    \"legal_name\": \"Apex Packaging LLC\",\n    \"status\": \"ACTIVE\",\n    \"currency\": \"USD\",\n    \"payment_terms\": \"NET_30\",\n    \"bank_change_pending\": false,\n    \"contact_email\": \"billing@apex-packaging.example.com\"\n  },\n  {\n    \"vendor_id\": \"VEND-102\",\n    \"legal_name\": \"Beacon Freight Systems\",\n    \"status\": \"ACTIVE\",\n    \"currency\": \"USD\",\n    \"payment_terms\": \"NET_30\",\n    \"bank_change_pending\": false,\n    \"contact_email\": \"ar@beacon-freight.example.com\"\n  },\n  {\n    \"vendor_id\": \"VEND-103\",\n    \"legal_name\": \"Cedar Office Goods\",\n    \"status\": \"ACTIVE\",\n    \"currency\": \"USD\",\n    \"payment_terms\": \"NET_15\",\n    \"bank_change_pending\": false,\n    \"contact_email\": \"invoices@cedar-goods.example.com\"\n  },\n  {\n    \"vendor_id\": \"VEND-104\",\n    \"legal_name\": \"Delta Industrial Parts\",\n    \"status\": \"SUSPENDED\",\n    \"currency\": \"USD\",\n    \"payment_terms\": \"NET_30\",\n    \"bank_change_pending\": true,\n    \"contact_email\": \"finance@delta-parts.example.com\"\n  },\n  {\n    \"vendor_id\": \"VEND-105\",\n    \"legal_name\": \"Harbor Lab Supplies\",\n    \"status\": \"ACTIVE\",\n    \"currency\": \"USD\",\n    \"payment_terms\": \"NET_30\",\n    \"bank_change_pending\": false,\n    \"contact_email\": \"accounts@harbor-lab.example.com\"\n  }\n];\n\nconst inv = $input.item.json || {};\nconst runId = String(inv.batch_run_id || 'default-run');\nconst seenList = Array.isArray(inv.seen_idempotency_keys) ? inv.seen_idempotency_keys : [];\nconst useStatic = seenList.length === 0 && typeof $getWorkflowStaticData === 'function';\nconst seenSet = new Set(seenList);\n\nlet store = null;\nif (useStatic) {\n  store = $getWorkflowStaticData('global');\n  if (!store.seen_by_run || typeof store.seen_by_run !== 'object') store.seen_by_run = {};\n  if (!Array.isArray(store.seen_by_run[runId])) store.seen_by_run[runId] = [];\n  for (const k of store.seen_by_run[runId]) seenSet.add(k);\n  const runKeys = Object.keys(store.seen_by_run);\n  if (runKeys.length > 20) {\n    for (const oldKey of runKeys.slice(0, runKeys.length - 20)) delete store.seen_by_run[oldKey];\n  }\n}\n\nconst idempotency_key = String(inv.idempotency_key || `${inv.vendor_id}::${inv.invoice_number}`).trim().toUpperCase();\nif (seenSet.has(idempotency_key)) {\n  return {\n    json: {\n      ...inv,\n      idempotency_key,\n      is_duplicate: true,\n      vendor_status: 'DUPLICATE_SHORT_CIRCUIT',\n      decision: 'BLOCK_DUPLICATE',\n      reason_codes: ['DUPLICATE_INVOICE_KEY'],\n    }\n  };\n}\n\nif (useStatic) {\n  store.seen_by_run[runId].push(idempotency_key);\n}\n\nconst vendor = VENDORS.find((v) => v.vendor_id === inv.vendor_id);\nconst vendor_flags = [];\nif (!vendor) {\n  vendor_flags.push('VENDOR_NOT_FOUND');\n} else {\n  if (vendor.status !== 'ACTIVE') vendor_flags.push('VENDOR_SUSPENDED');\n  if (vendor.bank_change_pending) vendor_flags.push('BANK_CHANGE_UNVERIFIED');\n  if (vendor.currency !== inv.currency) vendor_flags.push('VENDOR_CURRENCY_MISMATCH');\n}\n\nreturn {\n  json: {\n    ...inv,\n    idempotency_key,\n    is_duplicate: false,\n    vendor_name: vendor ? vendor.legal_name : 'UNKNOWN',\n    vendor_status: vendor ? vendor.status : 'NOT_FOUND',\n    bank_change_pending: vendor ? Boolean(vendor.bank_change_pending) : false,\n    vendor_flags,\n    decision: 'READY_FOR_PO_MATCH',\n    reason_codes: vendor_flags,\n  }\n};"
+      }
+    },
+    {
+      "id": "392d8b69-c665-5e34-a20e-5429fbabeacd",
+      "name": "If Duplicate?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        940,
+        110
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "089ac2f2-74d1-5485-87fd-735905092882",
+              "leftValue": "={{ $json.is_duplicate ? 'YES' : 'NO' }}",
+              "rightValue": "YES",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "905baccc-7430-5bff-b83e-cfeab5cab7db",
+      "name": "Tag Duplicate Block",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1160,
+        40
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8b2b2eba-eda6-5405-89ab-2f2b238da1a7",
+              "name": "dispatch_status",
+              "type": "string",
+              "value": "BLOCKED_IDEMPOTENCY"
+            },
+            {
+              "id": "8de5dea2-1e9d-5f41-a681-2ce15b453bc0",
+              "name": "severity",
+              "type": "string",
+              "value": "WARN"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "966bb9c5-8a09-5eb7-adfd-d253da6b711a",
+      "name": "Return Contract",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1380,
+        110
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dc2a5636-d0e8-5ee4-9710-d17b9af88a1b",
+              "name": "correlation_id",
+              "type": "string",
+              "value": "={{ $json.correlation_id }}"
+            },
+            {
+              "id": "9911c2c7-4815-5ec1-a465-f692e626d269",
+              "name": "idempotency_key",
+              "type": "string",
+              "value": "={{ $json.idempotency_key }}"
+            },
+            {
+              "id": "dc06a1a5-beee-569f-bbcb-f8e7957ab712",
+              "name": "vendor_status",
+              "type": "string",
+              "value": "={{ $json.vendor_status }}"
+            },
+            {
+              "id": "9d1007a9-968d-5d09-af5f-e6dd256a455b",
+              "name": "decision",
+              "type": "string",
+              "value": "={{ $json.decision }}"
+            },
+            {
+              "id": "19aac713-8deb-5dde-a80e-f6d33d84f946",
+              "name": "dispatch_status",
+              "type": "string",
+              "value": "={{ $json.dispatch_status || 'PENDING' }}"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Test Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Input": {
+      "main": [
+        [
+          {
+            "node": "Combine Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Combine Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Input": {
+      "main": [
+        [
+          {
+            "node": "Check Vendor Registry & Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Vendor Registry & Duplicates": {
+      "main": [
+        [
+          {
+            "node": "If Duplicate?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Duplicate?": {
+      "main": [
+        [
+          {
+            "node": "Tag Duplicate Block",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return Contract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag Duplicate Block": {
+      "main": [
+        [
+          {
+            "node": "Return Contract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "REPLACE_WITH_99_ERROR_WORKFLOW_ID"
+  },
+  "tags": [
+    {
+      "name": "architecture-modular"
+    },
+    {
+      "name": "folder-invoice-intake"
+    }
+  ]
+}

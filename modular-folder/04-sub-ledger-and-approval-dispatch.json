@@ -1,0 +1,429 @@
+{
+  "name": "04 \u2014 Sub: Ledger & Human Approval Dispatch",
+  "nodes": [
+    {
+      "id": "d249e5d1-b32c-5e64-b43a-ab4cdd5678e0",
+      "name": "Sub-04 Contract",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -140
+      ],
+      "parameters": {
+        "content": "## 04 Sub-Workflow: Ledger & Approval Dispatch\nSingle responsibility: post balanced ledger entries or stage human-approval tickets. Downstream failures stay isolated at the caller seam.",
+        "width": 1160,
+        "height": 120,
+        "color": 3
+      }
+    },
+    {
+      "id": "59c2a767-2ed1-5a01-a0db-0893076560a4",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        220
+      ],
+      "parameters": {
+        "inputDataMode": "defineBelow",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "correlation_id",
+              "type": "string"
+            },
+            {
+              "name": "vendor_id",
+              "type": "string"
+            },
+            {
+              "name": "invoice_number",
+              "type": "string"
+            },
+            {
+              "name": "currency",
+              "type": "string"
+            },
+            {
+              "name": "total_amount",
+              "type": "number"
+            },
+            {
+              "name": "decision",
+              "type": "string"
+            },
+            {
+              "name": "review_queue",
+              "type": "string"
+            },
+            {
+              "name": "reason_codes",
+              "type": "array"
+            },
+            {
+              "name": "variances",
+              "type": "array"
+            },
+            {
+              "name": "simulate_ledger_failure",
+              "type": "boolean"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "806f90a8-0433-57fa-9e9c-b2264046dbb9",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "9a955f3c-7660-5c4a-83f6-d525274243b3",
+      "name": "Test Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "52709203-46a3-5a2f-b2e6-8f90963d36de",
+              "name": "correlation_id",
+              "type": "string",
+              "value": "corr-test-04"
+            },
+            {
+              "id": "4a3e05b3-394e-533c-9a0c-3d5ee7bf19c8",
+              "name": "vendor_id",
+              "type": "string",
+              "value": "VEND-101"
+            },
+            {
+              "id": "e237bbff-2711-5728-8c52-1cccd4b4b1cf",
+              "name": "invoice_number",
+              "type": "string",
+              "value": "INV-2026-0101"
+            },
+            {
+              "id": "5d772aca-57da-5332-9343-850496afbfcf",
+              "name": "currency",
+              "type": "string",
+              "value": "USD"
+            },
+            {
+              "id": "cdc698a5-bedf-5242-a0af-1fe943fecdbd",
+              "name": "total_amount",
+              "type": "number",
+              "value": 1738.8
+            },
+            {
+              "id": "da638f55-3f9f-5922-a880-4b4cff64ee13",
+              "name": "decision",
+              "type": "string",
+              "value": "AUTO_APPROVE"
+            },
+            {
+              "id": "3e144814-aed7-5ab8-a098-8c785115ddd3",
+              "name": "review_queue",
+              "type": "string",
+              "value": "NONE"
+            },
+            {
+              "id": "1faafda5-46a6-5a29-a375-3b8a3b629b01",
+              "name": "reason_codes",
+              "type": "array",
+              "value": []
+            },
+            {
+              "id": "646c644c-0373-5668-b819-5b054285805f",
+              "name": "variances",
+              "type": "array",
+              "value": []
+            },
+            {
+              "id": "6e0fd521-6494-544e-85d9-a1a2c2298b8d",
+              "name": "simulate_ledger_failure",
+              "type": "boolean",
+              "value": false
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c2be2fd7-ebe6-5063-8e90-7e7e47af42eb",
+      "name": "Combine Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        110
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": []
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "db92eab4-839c-53a4-8518-ade922fc5458",
+      "name": "Dispatch Ledger or Approval Packet",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        110
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const inv = $input.item.json || {};\nconst simFail = Boolean(inv.simulate_ledger_failure === true || inv.simulate_ledger_failure === 'true');\n\nif (inv.decision === 'AUTO_APPROVE') {\n  if (simFail) {\n    throw new Error('LEDGER_GATEWAY_TIMEOUT');\n  }\n  const total_cents = Math.round(Number(inv.total_amount) * 100);\n  return {\n    json: {\n      ...inv,\n      dispatch_status: 'POSTED_TO_LEDGER',\n      ledger_entry: {\n        entry_id: `LEDGER-${inv.correlation_id}`,\n        buyer: 'Northwind Supply Co.',\n        vendor_id: inv.vendor_id,\n        invoice_number: inv.invoice_number,\n        debit_account: '5100-AP-EXPENSE',\n        credit_account: '2000-ACCOUNTS-PAYABLE',\n        amount_cents: total_cents,\n        currency: inv.currency,\n      },\n    }\n  };\n}\n\nreturn {\n  json: {\n    ...inv,\n    dispatch_status: 'QUEUED_FOR_APPROVAL',\n    approval_packet: {\n      ticket_id: `APR-${inv.correlation_id}`,\n      queue: inv.review_queue || 'FINANCE_CONTROLLER',\n      requires_human_signoff: true,\n      vendor_id: inv.vendor_id,\n      invoice_number: inv.invoice_number,\n      total_amount: inv.total_amount,\n      reason_codes: inv.reason_codes || [],\n      variances: inv.variances || [],\n    },\n  }\n};"
+      }
+    },
+    {
+      "id": "b4e3a524-8767-514f-b77e-127a586d22c0",
+      "name": "If Posted to Ledger?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        940,
+        110
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "12f2331e-f8d6-5079-8ea1-98db3fcb86ac",
+              "leftValue": "={{ $json.dispatch_status }}",
+              "rightValue": "POSTED_TO_LEDGER",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "55e9ce41-895b-55a3-8fb5-18bf7cee9e16",
+      "name": "Tag Severity Info",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1160,
+        40
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "239e04a6-42af-5c7d-9065-3e497fb5cf2b",
+              "name": "severity",
+              "type": "string",
+              "value": "INFO"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "6e2cf158-a933-53cd-9aee-765b5ea289b9",
+      "name": "Tag Severity Warn",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1160,
+        200
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e73a52e3-9a9b-59dc-adce-811e1259c74d",
+              "name": "severity",
+              "type": "string",
+              "value": "WARN"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "f7c373b5-5d84-55c8-9c4d-799b3cce6c4e",
+      "name": "Return Contract",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1380,
+        110
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "076791c5-9e40-521e-a331-b45219a5f7cd",
+              "name": "correlation_id",
+              "type": "string",
+              "value": "={{ $json.correlation_id }}"
+            },
+            {
+              "id": "dc66ee2c-225c-58f9-961f-3f643dd70336",
+              "name": "decision",
+              "type": "string",
+              "value": "={{ $json.decision }}"
+            },
+            {
+              "id": "7bab73f1-b6c3-5116-ad2f-f3d1e37fb3c1",
+              "name": "dispatch_status",
+              "type": "string",
+              "value": "={{ $json.dispatch_status }}"
+            },
+            {
+              "id": "f41908be-5f46-57c8-8c7b-1c23a492547b",
+              "name": "severity",
+              "type": "string",
+              "value": "={{ $json.severity }}"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Test Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Input": {
+      "main": [
+        [
+          {
+            "node": "Combine Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Combine Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Input": {
+      "main": [
+        [
+          {
+            "node": "Dispatch Ledger or Approval Packet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dispatch Ledger or Approval Packet": {
+      "main": [
+        [
+          {
+            "node": "If Posted to Ledger?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Posted to Ledger?": {
+      "main": [
+        [
+          {
+            "node": "Tag Severity Info",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tag Severity Warn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag Severity Info": {
+      "main": [
+        [
+          {
+            "node": "Return Contract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag Severity Warn": {
+      "main": [
+        [
+          {
+            "node": "Return Contract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "REPLACE_WITH_99_ERROR_WORKFLOW_ID"
+  },
+  "tags": [
+    {
+      "name": "architecture-modular"
+    },
+    {
+      "name": "folder-invoice-intake"
+    }
+  ]
+}

@@ -1,0 +1,395 @@
+{
+  "name": "03 \u2014 Sub: 3-Way PO Match & Exception Router",
+  "nodes": [
+    {
+      "id": "915270df-c28a-5dc6-8fdd-161f8b768a35",
+      "name": "Sub-03 Contract",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -140
+      ],
+      "parameters": {
+        "content": "## 03 Sub-Workflow: 3-Way PO Match & Policy Router\nSingle responsibility: SKU/qty/price tolerance (\u00b12% or $50) and $2,500 auto-approval ceiling.",
+        "width": 1160,
+        "height": 120,
+        "color": 6
+      }
+    },
+    {
+      "id": "6f84b24f-7426-552c-aa71-b59e5ce55858",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        220
+      ],
+      "parameters": {
+        "inputDataMode": "defineBelow",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "correlation_id",
+              "type": "string"
+            },
+            {
+              "name": "vendor_id",
+              "type": "string"
+            },
+            {
+              "name": "invoice_number",
+              "type": "string"
+            },
+            {
+              "name": "po_number",
+              "type": "string"
+            },
+            {
+              "name": "currency",
+              "type": "string"
+            },
+            {
+              "name": "total_amount",
+              "type": "number"
+            },
+            {
+              "name": "lines",
+              "type": "array"
+            },
+            {
+              "name": "vendor_flags",
+              "type": "array"
+            },
+            {
+              "name": "simulate_ledger_failure",
+              "type": "boolean"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "3dec964c-cfd9-5509-b5ac-7ff3a7980ba4",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "3f496323-b271-5dd9-ad37-cdb1cd0f78ae",
+      "name": "Test Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "582ba8f2-bb8a-5097-a05d-1fd2602df0a7",
+              "name": "correlation_id",
+              "type": "string",
+              "value": "corr-test-03"
+            },
+            {
+              "id": "26365777-799d-5f94-9a90-8a7b4211361e",
+              "name": "vendor_id",
+              "type": "string",
+              "value": "VEND-103"
+            },
+            {
+              "id": "5bad8ef9-3eae-5302-afbe-57fef9d233ff",
+              "name": "invoice_number",
+              "type": "string",
+              "value": "INV-2026-0106"
+            },
+            {
+              "id": "fd3cdbd3-0ad0-5477-8a25-12314136dbf8",
+              "name": "po_number",
+              "type": "string",
+              "value": "PO-2026-4403"
+            },
+            {
+              "id": "c6c18f72-9eb8-5512-9693-c48a4917f91b",
+              "name": "currency",
+              "type": "string",
+              "value": "USD"
+            },
+            {
+              "id": "d642eee0-13e5-574e-9ba0-8b60189615b9",
+              "name": "total_amount",
+              "type": "number",
+              "value": 1220.4
+            },
+            {
+              "id": "39434d47-bc14-5793-ba33-4160c8b04294",
+              "name": "lines",
+              "type": "array",
+              "value": [
+                {
+                  "sku": "TONER-BLK",
+                  "qty": 20,
+                  "unit_price": 56.5
+                }
+              ]
+            },
+            {
+              "id": "1a204b8e-1745-55c4-832d-d655f09c38be",
+              "name": "vendor_flags",
+              "type": "array",
+              "value": []
+            },
+            {
+              "id": "e2b9913a-9279-55c3-a0a9-b851f629febd",
+              "name": "simulate_ledger_failure",
+              "type": "boolean",
+              "value": false
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ca1d1efa-d0e1-5e58-851c-a79a1d865a64",
+      "name": "Combine Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        110
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": []
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "3292b2f8-fc25-5b9d-ab68-a41352b5bcd2",
+      "name": "3-Way PO Match & Route Decision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        110
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const PURCHASE_ORDERS = [\n  {\n    \"po_number\": \"PO-2026-4401\",\n    \"vendor_id\": \"VEND-101\",\n    \"status\": \"OPEN\",\n    \"currency\": \"USD\",\n    \"lines\": [\n      {\n        \"sku\": \"BOX-12X12\",\n        \"description\": \"Corrugated shipping cartons\",\n        \"ordered_qty\": 400,\n        \"unit_price\": 3.5\n      },\n      {\n        \"sku\": \"TAPE-2IN\",\n        \"description\": \"Reinforced packing tape\",\n        \"ordered_qty\": 50,\n        \"unit_price\": 4.2\n      }\n    ]\n  },\n  {\n    \"po_number\": \"PO-2026-4402\",\n    \"vendor_id\": \"VEND-102\",\n    \"status\": \"OPEN\",\n    \"currency\": \"USD\",\n    \"lines\": [\n      {\n        \"sku\": \"FRT-LTL-MW\",\n        \"description\": \"Midwest LTL pallet freight\",\n        \"ordered_qty\": 10,\n        \"unit_price\": 450.0\n      }\n    ]\n  },\n  {\n    \"po_number\": \"PO-2026-4403\",\n    \"vendor_id\": \"VEND-103\",\n    \"status\": \"OPEN\",\n    \"currency\": \"USD\",\n    \"lines\": [\n      {\n        \"sku\": \"TONER-BLK\",\n        \"description\": \"High-yield laser toner cartridge\",\n        \"ordered_qty\": 20,\n        \"unit_price\": 50.0\n      }\n    ]\n  },\n  {\n    \"po_number\": \"PO-2026-4404\",\n    \"vendor_id\": \"VEND-105\",\n    \"status\": \"OPEN\",\n    \"currency\": \"USD\",\n    \"lines\": [\n      {\n        \"sku\": \"GLOVE-NIT-L\",\n        \"description\": \"Nitrile exam gloves (case)\",\n        \"ordered_qty\": 15,\n        \"unit_price\": 62.0\n      },\n      {\n        \"sku\": \"LABEL-THERM\",\n        \"description\": \"Thermal sample labels (roll)\",\n        \"ordered_qty\": 20,\n        \"unit_price\": 14.5\n      }\n    ]\n  },\n  {\n    \"po_number\": \"PO-2026-4405\",\n    \"vendor_id\": \"VEND-104\",\n    \"status\": \"OPEN\",\n    \"currency\": \"USD\",\n    \"lines\": [\n      {\n        \"sku\": \"VALVE-SS2\",\n        \"description\": \"Stainless check valve 2-inch\",\n        \"ordered_qty\": 5,\n        \"unit_price\": 210.0\n      }\n    ]\n  },\n  {\n    \"po_number\": \"PO-2026-4499\",\n    \"vendor_id\": \"VEND-101\",\n    \"status\": \"CLOSED\",\n    \"currency\": \"USD\",\n    \"lines\": [\n      {\n        \"sku\": \"BOX-12X12\",\n        \"description\": \"Corrugated shipping cartons\",\n        \"ordered_qty\": 100,\n        \"unit_price\": 3.5\n      }\n    ]\n  }\n];\nconst AUTO_APPROVE_LIMIT = 2500.00;\nconst PRICE_TOLERANCE_PCT = 0.02;\nconst PRICE_TOLERANCE_ABS = 50.00;\n\nconst inv = $input.item.json || {};\nconst rawVendorFlags = typeof inv.vendor_flags === 'string' ? JSON.parse(inv.vendor_flags) : inv.vendor_flags;\nconst rawLines = typeof inv.lines === 'string' ? JSON.parse(inv.lines) : inv.lines;\nconst reasons = Array.isArray(rawVendorFlags) ? [...rawVendorFlags] : [];\nconst lines = Array.isArray(rawLines) ? rawLines : [];\nconst variances = [];\n\nconst po = PURCHASE_ORDERS.find((p) => p.po_number === inv.po_number);\nif (!po) {\n  reasons.push('PO_NOT_FOUND');\n} else {\n  if (po.vendor_id !== inv.vendor_id) reasons.push('PO_VENDOR_MISMATCH');\n  if (po.status !== 'OPEN') reasons.push('PO_CLOSED');\n\n  const poLines = new Map(po.lines.map((l) => [l.sku, l]));\n  for (const line of lines) {\n    const ref = poLines.get(line.sku);\n    if (!ref) {\n      if (!reasons.includes('PO_SKU_NOT_ON_ORDER')) reasons.push('PO_SKU_NOT_ON_ORDER');\n      variances.push({ sku: line.sku, issue: 'SKU_NOT_ON_PO' });\n      continue;\n    }\n    if (line.qty > ref.ordered_qty) {\n      if (!reasons.includes('PO_QTY_EXCEEDED')) reasons.push('PO_QTY_EXCEEDED');\n      variances.push({ sku: line.sku, issue: 'QTY_EXCEEDED', billed_qty: line.qty, ordered_qty: ref.ordered_qty });\n    }\n    const unitDiff = Math.abs(line.unit_price - ref.unit_price);\n    const pctDiff = ref.unit_price > 0 ? unitDiff / ref.unit_price : 0;\n    const extDiff = Number((unitDiff * line.qty).toFixed(2));\n    if (pctDiff > PRICE_TOLERANCE_PCT || extDiff > PRICE_TOLERANCE_ABS) {\n      if (!reasons.includes('PO_PRICE_VARIANCE_EXCEEDED')) reasons.push('PO_PRICE_VARIANCE_EXCEEDED');\n      variances.push({\n        sku: line.sku,\n        issue: 'PRICE_VARIANCE',\n        billed_price: line.unit_price,\n        po_price: ref.unit_price,\n        pct_diff: Number((pctDiff * 100).toFixed(2)),\n        extended_diff: extDiff,\n      });\n    }\n  }\n}\n\nif (Number(inv.total_amount) > AUTO_APPROVE_LIMIT) {\n  reasons.push('OVER_AUTO_APPROVE_THRESHOLD');\n}\n\nconst decision = reasons.length === 0 ? 'AUTO_APPROVE' : 'HUMAN_REVIEW';\nlet review_queue = 'NONE';\nif (decision === 'HUMAN_REVIEW') {\n  if (reasons.includes('VENDOR_SUSPENDED') || reasons.includes('BANK_CHANGE_UNVERIFIED')) {\n    review_queue = 'FRAUD_AND_COMPLIANCE';\n  } else if (reasons.includes('PO_PRICE_VARIANCE_EXCEEDED') || reasons.includes('PO_QTY_EXCEEDED')) {\n    review_queue = 'PROCUREMENT_VARIANCE';\n  } else {\n    review_queue = 'FINANCE_CONTROLLER';\n  }\n}\n\nreturn {\n  json: {\n    ...inv,\n    lines,\n    po_status: po ? po.status : 'NOT_FOUND',\n    variances,\n    review_queue,\n    decision,\n    reason_codes: reasons,\n  }\n};"
+      }
+    },
+    {
+      "id": "fbde58cf-fbe0-565f-8e92-db554d096763",
+      "name": "Tag Route Outcome",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        940,
+        110
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "232f555f-6710-50f0-a5b6-f82abe7ffe94",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "AUTO_APPROVE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "AUTO_APPROVE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "b20fc104-6c7b-55e7-b427-0d996daa79f8",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "HUMAN_REVIEW",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "HUMAN_REVIEW"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      }
+    },
+    {
+      "id": "fe8e2c6d-061e-5ede-ae14-4cdab06fe511",
+      "name": "Return Contract",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1220,
+        110
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f622f559-ba4c-5f7c-9b30-5d044a0e18bb",
+              "name": "correlation_id",
+              "type": "string",
+              "value": "={{ $json.correlation_id }}"
+            },
+            {
+              "id": "b297d858-1adc-5243-b7d8-f964dbd57863",
+              "name": "decision",
+              "type": "string",
+              "value": "={{ $json.decision }}"
+            },
+            {
+              "id": "6d330e7c-3aed-5f9d-b0a7-6cea9e4138d4",
+              "name": "review_queue",
+              "type": "string",
+              "value": "={{ $json.review_queue }}"
+            },
+            {
+              "id": "1e655363-c882-59d3-a2e9-38fc3a14e9c5",
+              "name": "po_status",
+              "type": "string",
+              "value": "={{ $json.po_status }}"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Test Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Input": {
+      "main": [
+        [
+          {
+            "node": "Combine Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Combine Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Input": {
+      "main": [
+        [
+          {
+            "node": "3-Way PO Match & Route Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3-Way PO Match & Route Decision": {
+      "main": [
+        [
+          {
+            "node": "Tag Route Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag Route Outcome": {
+      "main": [
+        [
+          {
+            "node": "Return Contract",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return Contract",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return Contract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "REPLACE_WITH_99_ERROR_WORKFLOW_ID"
+  },
+  "tags": [
+    {
+      "name": "architecture-modular"
+    },
+    {
+      "name": "folder-invoice-intake"
+    }
+  ]
+}

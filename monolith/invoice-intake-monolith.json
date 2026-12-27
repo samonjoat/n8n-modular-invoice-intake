@@ -1,0 +1,1760 @@
+{
+  "name": "Invoice Intake (Monolith \u2014 Single Canvas)",
+  "nodes": [
+    {
+      "id": "3128be95-98ad-565e-ac14-dfed875110c5",
+      "name": "Zone 1: Multi-Channel Intake & Validation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -180
+      ],
+      "parameters": {
+        "content": "## Zone 1: Intake, Normalization & Math Checks\nWebhook + Email + Portal + Batch all pour into one canvas.",
+        "width": 1380,
+        "height": 540,
+        "color": 4
+      }
+    },
+    {
+      "id": "ada1402f-21b7-501a-8c9f-16d4c8d4fe97",
+      "name": "Zone 2: Vendor & Duplicate Branching",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1380,
+        -180
+      ],
+      "parameters": {
+        "content": "## Zone 2: Vendor Registry & Idempotency\nDuplicate short-circuits and vendor risk flags branch inline.",
+        "width": 980,
+        "height": 540,
+        "color": 5
+      }
+    },
+    {
+      "id": "975f8f13-73a4-5323-a044-d9345791dfc2",
+      "name": "Zone 3: PO Match & Decision Tree",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2400,
+        -180
+      ],
+      "parameters": {
+        "content": "## Zone 3: 3-Way PO Matching\nTolerance math and 3-way approval routing on the same slab.",
+        "width": 980,
+        "height": 540,
+        "color": 6
+      }
+    },
+    {
+      "id": "a511c5e8-c210-542c-9012-471a5292eb6b",
+      "name": "Zone 4: Ledger Dispatch & Approval Queues",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3420,
+        -180
+      ],
+      "parameters": {
+        "content": "## Zone 4: Unisolated Dispatch & Notifications\nLedger outage here halts the whole batch with no seam boundary.",
+        "width": 1180,
+        "height": 740,
+        "color": 3
+      }
+    },
+    {
+      "id": "30b820b6-f134-530c-a636-963cec562f19",
+      "name": "Webhook Invoice Intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "northwind-invoice-intake",
+        "authentication": "none",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "44718dfb-4f22-5897-b938-74b694421295",
+      "name": "Manual Trigger Batch",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "9530f70f-e641-5a46-b9c7-f6232b1405d5",
+      "name": "Load Synthetic Fixture",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        200
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "089f9e49-1e72-5021-8d33-e50078bb41aa",
+              "name": "correlation_id",
+              "type": "string",
+              "value": "corr-20261227-001"
+            },
+            {
+              "id": "f5b9082a-695c-515c-a47d-0b14cfc8ef5e",
+              "name": "source_channel",
+              "type": "string",
+              "value": "webhook"
+            },
+            {
+              "id": "d1124498-1f76-52cb-90f8-fdf68e62452d",
+              "name": "vendor_id",
+              "type": "string",
+              "value": "VEND-101"
+            },
+            {
+              "id": "28b28077-2e02-53cd-9daa-64a1f64877c7",
+              "name": "invoice_number",
+              "type": "string",
+              "value": "INV-2026-0101"
+            },
+            {
+              "id": "0372ddf0-24f5-5f1a-8f57-f67b95746d6c",
+              "name": "po_number",
+              "type": "string",
+              "value": "PO-2026-4401"
+            },
+            {
+              "id": "d5dfe13a-abd8-5349-8534-49e116f2c23b",
+              "name": "invoice_date",
+              "type": "string",
+              "value": "2026-12-20"
+            },
+            {
+              "id": "5e9619b0-ccfa-5047-93d3-a85a1ea89bc4",
+              "name": "due_date",
+              "type": "string",
+              "value": "2027-01-19"
+            },
+            {
+              "id": "3e08ca12-fa78-5785-9279-2b45b2b4815f",
+              "name": "currency",
+              "type": "string",
+              "value": "USD"
+            },
+            {
+              "id": "951809fd-f11c-5d8b-9ecd-92ea48ab1906",
+              "name": "tax_amount",
+              "type": "number",
+              "value": 128.8
+            },
+            {
+              "id": "00e272c5-8e5c-5066-a7e9-a10a0164d08f",
+              "name": "total_amount",
+              "type": "number",
+              "value": 1738.8
+            },
+            {
+              "id": "8157977a-fcd4-575c-a3ac-8c9509a59789",
+              "name": "lines",
+              "type": "array",
+              "value": [
+                {
+                  "sku": "BOX-12X12",
+                  "qty": 400,
+                  "unit_price": 3.5
+                },
+                {
+                  "sku": "TAPE-2IN",
+                  "qty": 50,
+                  "unit_price": 4.2
+                }
+              ]
+            },
+            {
+              "id": "bdd323a1-816f-5f1c-9193-4964643b5f56",
+              "name": "simulate_ledger_failure",
+              "type": "boolean",
+              "value": false
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7d1b5a86-4a59-5564-8167-8495f4c5126b",
+      "name": "Unwrap Incoming Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        80
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const first = $input.first()?.json || {};\nconst payload = (first.body && typeof first.body === 'object') ? first.body : first;\nconst batchRunId = String(payload.batch_run_id || first.batch_run_id || `run-${Date.now()}`);\n\nlet list;\nif (Array.isArray(payload)) {\n  list = payload;\n} else if (Array.isArray(payload.invoices)) {\n  list = payload.invoices;\n} else {\n  list = [payload];\n}\n\nreturn list.map((inv) => ({\n  json: {\n    ...inv,\n    batch_run_id: String(inv.batch_run_id || batchRunId),\n  },\n}));"
+      }
+    },
+    {
+      "id": "9640a015-2f73-5666-9474-ec3183dc6007",
+      "name": "Route Source Channel",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        660,
+        80
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "b4ce5dcf-0a19-5a7b-8241-ae38e4cf67a3",
+                    "leftValue": "={{ $json.source_channel }}",
+                    "rightValue": "webhook",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "webhook"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "90a0eeef-5f7b-5b90-beaf-8660e82f077f",
+                    "leftValue": "={{ $json.source_channel }}",
+                    "rightValue": "email_parser",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "email_parser"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "1906a764-ee82-5c93-adcc-04aca5da7477",
+                    "leftValue": "={{ $json.source_channel }}",
+                    "rightValue": "portal",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "portal"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      }
+    },
+    {
+      "id": "a441a92a-4f08-5905-8ca6-a4fe23dfd7f8",
+      "name": "Tag Webhook Channel",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        -40
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f4dd300c-6759-500b-b3cf-306848eaf03b",
+              "name": "intake_tag",
+              "type": "string",
+              "value": "API_WEBHOOK"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "3db0b3ac-9d89-508a-9a98-2edfb073a69e",
+      "name": "Tag Email Channel",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        80
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "45d03061-d940-563a-aea7-3a58ca74b13c",
+              "name": "intake_tag",
+              "type": "string",
+              "value": "EMAIL_OCR"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "efa2a214-31e7-553f-b9cf-fdb06b92bf4d",
+      "name": "Tag Portal Channel",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        200
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ac645ed2-94ab-59d3-aeb7-4f8c2bf8a9b0",
+              "name": "intake_tag",
+              "type": "string",
+              "value": "VENDOR_PORTAL"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "809e8003-9e3d-5a48-93dc-ef8388bf8b43",
+      "name": "Tag Unknown Channel",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        320
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "595699b9-ed15-5b39-872d-28ca12b17fe6",
+              "name": "intake_tag",
+              "type": "string",
+              "value": "FALLBACK_CHANNEL"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "31d5cb86-47e7-55af-a39f-dcacf0277368",
+      "name": "Normalize & Validate Invoice",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        80
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const raw = $input.item.json || {};\n\nfunction isValidIsoDate(str) {\n  if (typeof str !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(str.trim())) return false;\n  const [y, m, d] = str.trim().split('-').map(Number);\n  if (m < 1 || m > 12 || d < 1 || d > 31) return false;\n  const dt = new Date(Date.UTC(y, m - 1, d));\n  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;\n}\n\nfunction toCents(val) {\n  const num = Number(val);\n  if (!Number.isFinite(num)) return NaN;\n  return Math.round(num * 100);\n}\n\nconst batch_run_id = String(raw.batch_run_id || 'default-run').trim();\nconst correlation_id = String(raw.correlation_id || `corr-${Date.now()}`).trim();\nconst source_channel = String(raw.source_channel || 'webhook').trim().toLowerCase();\nconst vendor_id = String(raw.vendor_id || '').trim().toUpperCase();\nconst invoice_number = String(raw.invoice_number || '').trim().toUpperCase();\nconst po_number = String(raw.po_number || '').trim().toUpperCase();\nconst invoice_date = String(raw.invoice_date || '').trim();\nconst due_date = String(raw.due_date || '').trim();\nconst currency = String(raw.currency || '').trim().toUpperCase();\nconst rawLines = typeof raw.lines === 'string' ? JSON.parse(raw.lines) : raw.lines;\nconst lines = Array.isArray(rawLines) ? rawLines : [];\n\nconst reason_codes = [];\nconst required = { vendor_id, invoice_number, po_number, invoice_date, due_date, currency };\nfor (const [k, v] of Object.entries(required)) {\n  if (!v) {\n    if (!reason_codes.includes('MISSING_REQUIRED_FIELD')) reason_codes.push('MISSING_REQUIRED_FIELD');\n  }\n}\nif (lines.length === 0 && !reason_codes.includes('MISSING_REQUIRED_FIELD')) {\n  reason_codes.push('MISSING_REQUIRED_FIELD');\n}\n\nif ((invoice_date && !isValidIsoDate(invoice_date)) || (due_date && !isValidIsoDate(due_date))) {\n  reason_codes.push('INVALID_ISO_DATE');\n}\n\nlet computed_subtotal_cents = 0;\nlet math_valid = true;\nconst normalized_lines = [];\n\nfor (const line of lines) {\n  const qty = Number(line.qty);\n  const unit_price_cents = toCents(line.unit_price);\n  const sku = String(line.sku || '').trim().toUpperCase();\n  if (!sku || !Number.isFinite(qty) || qty <= 0 || !Number.isFinite(unit_price_cents) || unit_price_cents < 0) {\n    math_valid = false;\n  } else {\n    const line_cents = Math.round(qty * unit_price_cents);\n    computed_subtotal_cents += line_cents;\n    normalized_lines.push({\n      sku,\n      qty,\n      unit_price: Number((unit_price_cents / 100).toFixed(2)),\n      line_total: Number((line_cents / 100).toFixed(2)),\n    });\n  }\n}\n\nconst tax_cents = toCents(raw.tax_amount ?? 0);\nconst total_cents = toCents(raw.total_amount);\n\nif (!math_valid || !Number.isFinite(tax_cents) || !Number.isFinite(total_cents) || (computed_subtotal_cents + tax_cents !== total_cents)) {\n  reason_codes.push('TOTAL_MATH_MISMATCH');\n}\n\nconst idempotency_key = `${vendor_id}::${invoice_number}`;\nconst decision = reason_codes.length > 0 ? 'REJECT_INVALID' : 'VALID_FOR_CHECK';\n\nreturn {\n  json: {\n    batch_run_id,\n    scenario_id: raw.scenario_id || null,\n    correlation_id,\n    source_channel,\n    vendor_id,\n    invoice_number,\n    po_number,\n    invoice_date,\n    due_date,\n    currency,\n    subtotal_amount: Number((computed_subtotal_cents / 100).toFixed(2)),\n    tax_amount: Number.isFinite(tax_cents) ? Number((tax_cents / 100).toFixed(2)) : 0,\n    total_amount: Number.isFinite(total_cents) ? Number((total_cents / 100).toFixed(2)) : 0,\n    lines: normalized_lines,\n    idempotency_key,\n    simulate_ledger_failure: Boolean(raw.simulate_ledger_failure === true || raw.simulate_ledger_failure === 'true'),\n    decision,\n    reason_codes,\n  }\n};"
+      }
+    },
+    {
+      "id": "12f5fc71-1af8-5e18-a0aa-86b81b52a4d9",
+      "name": "If Payload Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1340,
+        80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "e10c02fb-178f-5599-ab18-60fec8ff9738",
+              "leftValue": "={{ $json.decision }}",
+              "rightValue": "VALID_FOR_CHECK",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "0d8dc985-2c42-5aac-9b3f-ead47bd9d8d1",
+      "name": "Build Rejection Audit",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1560,
+        300
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4414e143-2498-575d-b40a-bbb20271b2c3",
+              "name": "dispatch_status",
+              "type": "string",
+              "value": "REJECTED_BEFORE_MATCH"
+            },
+            {
+              "id": "1753ecde-62c9-517c-93c8-980df92dcb1e",
+              "name": "severity",
+              "type": "string",
+              "value": "WARN"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "84cc6621-01cc-5c55-8592-44676dbbc2c0",
+      "name": "Build Rejection Email",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1780,
+        300
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3973678c-1a91-5471-b6ee-8e310ff6260c",
+              "name": "email_subject",
+              "type": "string",
+              "value": "=Invoice Rejected: {{ $json.invoice_number }}"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "cc6de69d-940b-5516-bbe6-5467e1a6f1cf",
+      "name": "Respond 422 Invalid",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2000,
+        300
+      ],
+      "parameters": {
+        "options": {
+          "responseCode": 422
+        }
+      }
+    },
+    {
+      "id": "87008b2f-e7fb-5823-b2eb-5f6675fd1774",
+      "name": "Check Vendor Registry & Duplicates",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        40
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const VENDORS = [\n  {\n    \"vendor_id\": \"VEND-101\",\n    \"legal_name\": \"Apex Packaging LLC\",\n    \"status\": \"ACTIVE\",\n    \"currency\": \"USD\",\n    \"payment_terms\": \"NET_30\",\n    \"bank_change_pending\": false,\n    \"contact_email\": \"billing@apex-packaging.example.com\"\n  },\n  {\n    \"vendor_id\": \"VEND-102\",\n    \"legal_name\": \"Beacon Freight Systems\",\n    \"status\": \"ACTIVE\",\n    \"currency\": \"USD\",\n    \"payment_terms\": \"NET_30\",\n    \"bank_change_pending\": false,\n    \"contact_email\": \"ar@beacon-freight.example.com\"\n  },\n  {\n    \"vendor_id\": \"VEND-103\",\n    \"legal_name\": \"Cedar Office Goods\",\n    \"status\": \"ACTIVE\",\n    \"currency\": \"USD\",\n    \"payment_terms\": \"NET_15\",\n    \"bank_change_pending\": false,\n    \"contact_email\": \"invoices@cedar-goods.example.com\"\n  },\n  {\n    \"vendor_id\": \"VEND-104\",\n    \"legal_name\": \"Delta Industrial Parts\",\n    \"status\": \"SUSPENDED\",\n    \"currency\": \"USD\",\n    \"payment_terms\": \"NET_30\",\n    \"bank_change_pending\": true,\n    \"contact_email\": \"finance@delta-parts.example.com\"\n  },\n  {\n    \"vendor_id\": \"VEND-105\",\n    \"legal_name\": \"Harbor Lab Supplies\",\n    \"status\": \"ACTIVE\",\n    \"currency\": \"USD\",\n    \"payment_terms\": \"NET_30\",\n    \"bank_change_pending\": false,\n    \"contact_email\": \"accounts@harbor-lab.example.com\"\n  }\n];\n\nconst inv = $input.item.json || {};\nconst runId = String(inv.batch_run_id || 'default-run');\nconst seenList = Array.isArray(inv.seen_idempotency_keys) ? inv.seen_idempotency_keys : [];\nconst useStatic = seenList.length === 0 && typeof $getWorkflowStaticData === 'function';\nconst seenSet = new Set(seenList);\n\nlet store = null;\nif (useStatic) {\n  store = $getWorkflowStaticData('global');\n  if (!store.seen_by_run || typeof store.seen_by_run !== 'object') store.seen_by_run = {};\n  if (!Array.isArray(store.seen_by_run[runId])) store.seen_by_run[runId] = [];\n  for (const k of store.seen_by_run[runId]) seenSet.add(k);\n  const runKeys = Object.keys(store.seen_by_run);\n  if (runKeys.length > 20) {\n    for (const oldKey of runKeys.slice(0, runKeys.length - 20)) delete store.seen_by_run[oldKey];\n  }\n}\n\nconst idempotency_key = String(inv.idempotency_key || `${inv.vendor_id}::${inv.invoice_number}`).trim().toUpperCase();\nif (seenSet.has(idempotency_key)) {\n  return {\n    json: {\n      ...inv,\n      idempotency_key,\n      is_duplicate: true,\n      vendor_status: 'DUPLICATE_SHORT_CIRCUIT',\n      decision: 'BLOCK_DUPLICATE',\n      reason_codes: ['DUPLICATE_INVOICE_KEY'],\n    }\n  };\n}\n\nif (useStatic) {\n  store.seen_by_run[runId].push(idempotency_key);\n}\n\nconst vendor = VENDORS.find((v) => v.vendor_id === inv.vendor_id);\nconst vendor_flags = [];\nif (!vendor) {\n  vendor_flags.push('VENDOR_NOT_FOUND');\n} else {\n  if (vendor.status !== 'ACTIVE') vendor_flags.push('VENDOR_SUSPENDED');\n  if (vendor.bank_change_pending) vendor_flags.push('BANK_CHANGE_UNVERIFIED');\n  if (vendor.currency !== inv.currency) vendor_flags.push('VENDOR_CURRENCY_MISMATCH');\n}\n\nreturn {\n  json: {\n    ...inv,\n    idempotency_key,\n    is_duplicate: false,\n    vendor_name: vendor ? vendor.legal_name : 'UNKNOWN',\n    vendor_status: vendor ? vendor.status : 'NOT_FOUND',\n    bank_change_pending: vendor ? Boolean(vendor.bank_change_pending) : false,\n    vendor_flags,\n    decision: 'READY_FOR_PO_MATCH',\n    reason_codes: vendor_flags,\n  }\n};"
+      }
+    },
+    {
+      "id": "3f3704b7-86fb-54c3-8156-75710b1f04f7",
+      "name": "If Duplicate Invoice?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1780,
+        40
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "57ec74a1-037f-575d-99bc-1ab9a4c77057",
+              "leftValue": "={{ $json.decision }}",
+              "rightValue": "BLOCK_DUPLICATE",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c20538f6-0bd0-5b86-9a53-89d9f6ff0f35",
+      "name": "Log Duplicate Hit",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2000,
+        -80
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4fc31f25-2c36-515a-8662-2ec66075fa5f",
+              "name": "dispatch_status",
+              "type": "string",
+              "value": "BLOCKED_IDEMPOTENCY"
+            },
+            {
+              "id": "301f5f8b-cd6d-5777-afd1-7bc47082cce7",
+              "name": "severity",
+              "type": "string",
+              "value": "WARN"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "a1c1dafe-0f04-5b72-9692-b0371e7224ff",
+      "name": "Format Duplicate Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2220,
+        -80
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aab0bd90-816c-5402-82fb-04c18c39c987",
+              "name": "alert_type",
+              "type": "string",
+              "value": "DUPLICATE_BLOCKED"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "fe958e0a-db95-5df6-8752-d6c194d23cb7",
+      "name": "Respond 409 Duplicate",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2440,
+        -80
+      ],
+      "parameters": {
+        "options": {
+          "responseCode": 409
+        }
+      }
+    },
+    {
+      "id": "a99d2277-5d48-5a06-8ee1-c78284252f32",
+      "name": "If Vendor Clean?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2000,
+        120
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "fd594ef4-b0e1-58c4-b818-9be9833754a4",
+              "leftValue": "={{ $json.vendor_status }}",
+              "rightValue": "ACTIVE",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "27c96262-e4cd-52c6-aac4-dddfaf5109a3",
+      "name": "Mark Standard Vendor",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2220,
+        60
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f0a28a1c-1eab-5c7b-9246-9fef85acba20",
+              "name": "risk_tier",
+              "type": "string",
+              "value": "STANDARD"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "bcb5502a-fa0d-58f3-be0f-c9a5e6efaa1a",
+      "name": "Mark Elevated Risk Vendor",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2220,
+        200
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cb02290b-b4dd-5cd2-877b-5d23d82b7ad7",
+              "name": "risk_tier",
+              "type": "string",
+              "value": "ELEVATED"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "237d212c-36d9-544d-a4ba-3d41a9d4a025",
+      "name": "Merge Vendor Risk Paths",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        2440,
+        120
+      ],
+      "parameters": {
+        "mode": "append"
+      }
+    },
+    {
+      "id": "a90786b8-aa34-51eb-902a-962a44cad558",
+      "name": "3-Way PO Match & Route Decision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2660,
+        120
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const PURCHASE_ORDERS = [\n  {\n    \"po_number\": \"PO-2026-4401\",\n    \"vendor_id\": \"VEND-101\",\n    \"status\": \"OPEN\",\n    \"currency\": \"USD\",\n    \"lines\": [\n      {\n        \"sku\": \"BOX-12X12\",\n        \"description\": \"Corrugated shipping cartons\",\n        \"ordered_qty\": 400,\n        \"unit_price\": 3.5\n      },\n      {\n        \"sku\": \"TAPE-2IN\",\n        \"description\": \"Reinforced packing tape\",\n        \"ordered_qty\": 50,\n        \"unit_price\": 4.2\n      }\n    ]\n  },\n  {\n    \"po_number\": \"PO-2026-4402\",\n    \"vendor_id\": \"VEND-102\",\n    \"status\": \"OPEN\",\n    \"currency\": \"USD\",\n    \"lines\": [\n      {\n        \"sku\": \"FRT-LTL-MW\",\n        \"description\": \"Midwest LTL pallet freight\",\n        \"ordered_qty\": 10,\n        \"unit_price\": 450.0\n      }\n    ]\n  },\n  {\n    \"po_number\": \"PO-2026-4403\",\n    \"vendor_id\": \"VEND-103\",\n    \"status\": \"OPEN\",\n    \"currency\": \"USD\",\n    \"lines\": [\n      {\n        \"sku\": \"TONER-BLK\",\n        \"description\": \"High-yield laser toner cartridge\",\n        \"ordered_qty\": 20,\n        \"unit_price\": 50.0\n      }\n    ]\n  },\n  {\n    \"po_number\": \"PO-2026-4404\",\n    \"vendor_id\": \"VEND-105\",\n    \"status\": \"OPEN\",\n    \"currency\": \"USD\",\n    \"lines\": [\n      {\n        \"sku\": \"GLOVE-NIT-L\",\n        \"description\": \"Nitrile exam gloves (case)\",\n        \"ordered_qty\": 15,\n        \"unit_price\": 62.0\n      },\n      {\n        \"sku\": \"LABEL-THERM\",\n        \"description\": \"Thermal sample labels (roll)\",\n        \"ordered_qty\": 20,\n        \"unit_price\": 14.5\n      }\n    ]\n  },\n  {\n    \"po_number\": \"PO-2026-4405\",\n    \"vendor_id\": \"VEND-104\",\n    \"status\": \"OPEN\",\n    \"currency\": \"USD\",\n    \"lines\": [\n      {\n        \"sku\": \"VALVE-SS2\",\n        \"description\": \"Stainless check valve 2-inch\",\n        \"ordered_qty\": 5,\n        \"unit_price\": 210.0\n      }\n    ]\n  },\n  {\n    \"po_number\": \"PO-2026-4499\",\n    \"vendor_id\": \"VEND-101\",\n    \"status\": \"CLOSED\",\n    \"currency\": \"USD\",\n    \"lines\": [\n      {\n        \"sku\": \"BOX-12X12\",\n        \"description\": \"Corrugated shipping cartons\",\n        \"ordered_qty\": 100,\n        \"unit_price\": 3.5\n      }\n    ]\n  }\n];\nconst AUTO_APPROVE_LIMIT = 2500.00;\nconst PRICE_TOLERANCE_PCT = 0.02;\nconst PRICE_TOLERANCE_ABS = 50.00;\n\nconst inv = $input.item.json || {};\nconst rawVendorFlags = typeof inv.vendor_flags === 'string' ? JSON.parse(inv.vendor_flags) : inv.vendor_flags;\nconst rawLines = typeof inv.lines === 'string' ? JSON.parse(inv.lines) : inv.lines;\nconst reasons = Array.isArray(rawVendorFlags) ? [...rawVendorFlags] : [];\nconst lines = Array.isArray(rawLines) ? rawLines : [];\nconst variances = [];\n\nconst po = PURCHASE_ORDERS.find((p) => p.po_number === inv.po_number);\nif (!po) {\n  reasons.push('PO_NOT_FOUND');\n} else {\n  if (po.vendor_id !== inv.vendor_id) reasons.push('PO_VENDOR_MISMATCH');\n  if (po.status !== 'OPEN') reasons.push('PO_CLOSED');\n\n  const poLines = new Map(po.lines.map((l) => [l.sku, l]));\n  for (const line of lines) {\n    const ref = poLines.get(line.sku);\n    if (!ref) {\n      if (!reasons.includes('PO_SKU_NOT_ON_ORDER')) reasons.push('PO_SKU_NOT_ON_ORDER');\n      variances.push({ sku: line.sku, issue: 'SKU_NOT_ON_PO' });\n      continue;\n    }\n    if (line.qty > ref.ordered_qty) {\n      if (!reasons.includes('PO_QTY_EXCEEDED')) reasons.push('PO_QTY_EXCEEDED');\n      variances.push({ sku: line.sku, issue: 'QTY_EXCEEDED', billed_qty: line.qty, ordered_qty: ref.ordered_qty });\n    }\n    const unitDiff = Math.abs(line.unit_price - ref.unit_price);\n    const pctDiff = ref.unit_price > 0 ? unitDiff / ref.unit_price : 0;\n    const extDiff = Number((unitDiff * line.qty).toFixed(2));\n    if (pctDiff > PRICE_TOLERANCE_PCT || extDiff > PRICE_TOLERANCE_ABS) {\n      if (!reasons.includes('PO_PRICE_VARIANCE_EXCEEDED')) reasons.push('PO_PRICE_VARIANCE_EXCEEDED');\n      variances.push({\n        sku: line.sku,\n        issue: 'PRICE_VARIANCE',\n        billed_price: line.unit_price,\n        po_price: ref.unit_price,\n        pct_diff: Number((pctDiff * 100).toFixed(2)),\n        extended_diff: extDiff,\n      });\n    }\n  }\n}\n\nif (Number(inv.total_amount) > AUTO_APPROVE_LIMIT) {\n  reasons.push('OVER_AUTO_APPROVE_THRESHOLD');\n}\n\nconst decision = reasons.length === 0 ? 'AUTO_APPROVE' : 'HUMAN_REVIEW';\nlet review_queue = 'NONE';\nif (decision === 'HUMAN_REVIEW') {\n  if (reasons.includes('VENDOR_SUSPENDED') || reasons.includes('BANK_CHANGE_UNVERIFIED')) {\n    review_queue = 'FRAUD_AND_COMPLIANCE';\n  } else if (reasons.includes('PO_PRICE_VARIANCE_EXCEEDED') || reasons.includes('PO_QTY_EXCEEDED')) {\n    review_queue = 'PROCUREMENT_VARIANCE';\n  } else {\n    review_queue = 'FINANCE_CONTROLLER';\n  }\n}\n\nreturn {\n  json: {\n    ...inv,\n    lines,\n    po_status: po ? po.status : 'NOT_FOUND',\n    variances,\n    review_queue,\n    decision,\n    reason_codes: reasons,\n  }\n};"
+      }
+    },
+    {
+      "id": "bd61865a-2e48-508d-bbbe-7fc795bee9be",
+      "name": "Switch Approval Decision",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        2880,
+        120
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "d41a9aa0-596a-5893-b07d-82685f500d63",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "AUTO_APPROVE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "AUTO_APPROVE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "bdc309ea-296c-5806-bd67-929d7d190f06",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "HUMAN_REVIEW",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "HUMAN_REVIEW"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      }
+    },
+    {
+      "id": "3efd8c3a-d54c-596c-8993-727c4a67683b",
+      "name": "Prepare Ledger Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3120,
+        -20
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a84c49ea-26de-5f97-ac16-2b465156f76e",
+              "name": "ledger_batch",
+              "type": "string",
+              "value": "AP-DAILY-AUTO"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "6dbf0968-c927-5740-be6d-846eaf7f462e",
+      "name": "Dispatch Ledger or Approval Packet",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3360,
+        -20
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const inv = $input.item.json || {};\nconst simFail = Boolean(inv.simulate_ledger_failure === true || inv.simulate_ledger_failure === 'true');\n\nif (inv.decision === 'AUTO_APPROVE') {\n  if (simFail) {\n    throw new Error('LEDGER_GATEWAY_TIMEOUT');\n  }\n  const total_cents = Math.round(Number(inv.total_amount) * 100);\n  return {\n    json: {\n      ...inv,\n      dispatch_status: 'POSTED_TO_LEDGER',\n      ledger_entry: {\n        entry_id: `LEDGER-${inv.correlation_id}`,\n        buyer: 'Northwind Supply Co.',\n        vendor_id: inv.vendor_id,\n        invoice_number: inv.invoice_number,\n        debit_account: '5100-AP-EXPENSE',\n        credit_account: '2000-ACCOUNTS-PAYABLE',\n        amount_cents: total_cents,\n        currency: inv.currency,\n      },\n    }\n  };\n}\n\nreturn {\n  json: {\n    ...inv,\n    dispatch_status: 'QUEUED_FOR_APPROVAL',\n    approval_packet: {\n      ticket_id: `APR-${inv.correlation_id}`,\n      queue: inv.review_queue || 'FINANCE_CONTROLLER',\n      requires_human_signoff: true,\n      vendor_id: inv.vendor_id,\n      invoice_number: inv.invoice_number,\n      total_amount: inv.total_amount,\n      reason_codes: inv.reason_codes || [],\n      variances: inv.variances || [],\n    },\n  }\n};"
+      }
+    },
+    {
+      "id": "527ca92c-e72c-59af-b75e-714eb7a3391d",
+      "name": "Stamp Ledger Audit Record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3600,
+        -20
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1d19350f-170f-5fa1-890a-a8b6cc1f0796",
+              "name": "audit_logged",
+              "type": "boolean",
+              "value": true
+            },
+            {
+              "id": "c6115fe4-f86e-54a1-875c-f118fd4f37fb",
+              "name": "severity",
+              "type": "string",
+              "value": "INFO"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "6d89a150-ced6-5539-9b63-53dfb351481c",
+      "name": "Build Auto-Approve Slack",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3840,
+        -20
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0339f8a7-d6fc-5b95-8765-26e5da7c2431",
+              "name": "slack_template",
+              "type": "string",
+              "value": "AUTO_POSTED"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "620cafab-0b03-536e-b780-06aaf9803fd4",
+      "name": "Format Ops Notification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4080,
+        120
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const ev = $input.item.json || {};\nconst severity = String(ev.severity || 'INFO').toUpperCase();\nconst rawReasons = typeof ev.reason_codes === 'string' ? JSON.parse(ev.reason_codes) : ev.reason_codes;\nconst reasonList = Array.isArray(rawReasons) ? rawReasons : [];\nconst reasons = reasonList.join(', ');\nconst errPart = ev.error_code ? ` | error=${ev.error_code} in ${ev.failed_stage || 'unknown'}` : '';\nconst summary = `[${severity}] ${ev.dispatch_status || 'UNKNOWN'} | corr=${ev.correlation_id} | ${ev.vendor_id || 'N/A'} ${ev.invoice_number || 'N/A'} | decision=${ev.decision || 'N/A'}${reasons ? ` | reasons=${reasons}` : ''}${errPart}`;\n\nreturn {\n  json: {\n    correlation_id: ev.correlation_id,\n    vendor_id: ev.vendor_id || 'N/A',\n    invoice_number: ev.invoice_number || 'N/A',\n    decision: ev.decision || 'N/A',\n    reason_codes: reasonList,\n    error_code: ev.error_code || '',\n    severity,\n    channel: severity === 'ERROR' ? '#ap-incidents' : '#ap-intake-feed',\n    email_to: severity === 'ERROR' ? 'ap-oncall@northwind-supply.example.com' : 'ap-desk@northwind-supply.example.com',\n    message: summary,\n    dispatch_status: ev.dispatch_status || 'UNKNOWN',\n  }\n};"
+      }
+    },
+    {
+      "id": "860d94ca-1d38-5e74-b125-56d58476e9a1",
+      "name": "Respond 200 Posted",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        4320,
+        -20
+      ],
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "1fc5197c-954c-51f0-9f2a-4cebf07036ad",
+      "name": "Switch Human Review Queue",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        3120,
+        260
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "a53d460a-c242-5117-af71-5143433945ab",
+                    "leftValue": "={{ $json.review_queue }}",
+                    "rightValue": "FRAUD_AND_COMPLIANCE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "FRAUD_AND_COMPLIANCE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "5c83deb3-c525-5869-9e3f-a16435342de8",
+                    "leftValue": "={{ $json.review_queue }}",
+                    "rightValue": "PROCUREMENT_VARIANCE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "PROCUREMENT_VARIANCE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "28d86539-b07d-5793-8691-1da43b1e76cf",
+                    "leftValue": "={{ $json.review_queue }}",
+                    "rightValue": "FINANCE_CONTROLLER",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "FINANCE_CONTROLLER"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      }
+    },
+    {
+      "id": "994a1ad1-a4dd-53e8-863f-9915d19826c6",
+      "name": "Stage Fraud Hold Ticket",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3360,
+        140
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3a13ac02-2a6d-5939-aa04-d443c68bbbee",
+              "name": "ticket_priority",
+              "type": "string",
+              "value": "P1_URGENT"
+            },
+            {
+              "id": "da67ebf3-c8d1-54cd-8aed-f5721f9f9e85",
+              "name": "assigned_group",
+              "type": "string",
+              "value": "ap-fraud-desk"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "5db2c547-60bc-5fb1-b2af-b694aa78592b",
+      "name": "Stage Variance Ticket",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3360,
+        280
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f6ef3e3e-2fb5-5ded-93cc-1989a347f728",
+              "name": "ticket_priority",
+              "type": "string",
+              "value": "P2_STANDARD"
+            },
+            {
+              "id": "84784c83-1a17-55b3-89cf-0880e7558215",
+              "name": "assigned_group",
+              "type": "string",
+              "value": "procurement-buyers"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "334feeb9-aa2e-52bb-80d3-89c573054d8a",
+      "name": "Stage Controller Ticket",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3360,
+        420
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "58ef869f-05d4-5347-a209-c09194b9a751",
+              "name": "ticket_priority",
+              "type": "string",
+              "value": "P2_STANDARD"
+            },
+            {
+              "id": "1064dbbf-62e5-5a6c-9b54-351bb9beed27",
+              "name": "assigned_group",
+              "type": "string",
+              "value": "finance-controllers"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "3e76f900-08df-55a2-a471-52efec7cd853",
+      "name": "Stage Fallback Ticket",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3360,
+        560
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a45b244a-d25c-5233-9f26-5971f9eecc60",
+              "name": "ticket_priority",
+              "type": "string",
+              "value": "P3_TRIAGE"
+            },
+            {
+              "id": "4bf9e12f-3581-5947-b97c-0b69a15077f6",
+              "name": "assigned_group",
+              "type": "string",
+              "value": "ap-general"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "368147e8-d25c-56b5-b036-bc39621bc0af",
+      "name": "Merge Review Queues A",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        3600,
+        200
+      ],
+      "parameters": {
+        "mode": "append"
+      }
+    },
+    {
+      "id": "84226598-a785-547c-9ae3-e97b2f3a83f9",
+      "name": "Merge Review Queues B",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        3600,
+        460
+      ],
+      "parameters": {
+        "mode": "append"
+      }
+    },
+    {
+      "id": "c679487c-abe3-5d42-a231-62598178b1d9",
+      "name": "Merge All Review Packets",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        3840,
+        320
+      ],
+      "parameters": {
+        "mode": "append"
+      }
+    },
+    {
+      "id": "d69584a3-7953-5cd3-9a2f-1076920da9d3",
+      "name": "Stamp Review Audit Record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4080,
+        320
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ae306301-5048-5706-be5a-383d3a460c6f",
+              "name": "dispatch_status",
+              "type": "string",
+              "value": "QUEUED_FOR_APPROVAL"
+            },
+            {
+              "id": "5289aeec-e132-5262-a702-7e25ff9d5292",
+              "name": "severity",
+              "type": "string",
+              "value": "WARN"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "329a9b7e-dcfd-5db4-87e0-19388fc6fe11",
+      "name": "Respond 202 Queued",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        4320,
+        320
+      ],
+      "parameters": {
+        "options": {
+          "responseCode": 202
+        }
+      }
+    },
+    {
+      "id": "b618b6f2-568d-5f53-a101-2280cdcee764",
+      "name": "Tag Unexpected Decision",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3120,
+        460
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b378335e-66c2-5ca4-91eb-059495ca186d",
+              "name": "dispatch_status",
+              "type": "string",
+              "value": "UNEXPECTED_ROUTE"
+            },
+            {
+              "id": "56579dff-6076-5cea-ba97-abde8731988f",
+              "name": "severity",
+              "type": "string",
+              "value": "ERROR"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "8621c004-9d53-5efe-a6af-e8780d2d641a",
+      "name": "NoOp Dead End",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3360,
+        680
+      ],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Webhook Invoice Intake": {
+      "main": [
+        [
+          {
+            "node": "Unwrap Incoming Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger Batch": {
+      "main": [
+        [
+          {
+            "node": "Load Synthetic Fixture",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Synthetic Fixture": {
+      "main": [
+        [
+          {
+            "node": "Unwrap Incoming Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unwrap Incoming Payload": {
+      "main": [
+        [
+          {
+            "node": "Route Source Channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Source Channel": {
+      "main": [
+        [
+          {
+            "node": "Tag Webhook Channel",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tag Email Channel",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tag Portal Channel",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tag Unknown Channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag Webhook Channel": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Validate Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag Email Channel": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Validate Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag Portal Channel": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Validate Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag Unknown Channel": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Validate Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize & Validate Invoice": {
+      "main": [
+        [
+          {
+            "node": "If Payload Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Payload Valid?": {
+      "main": [
+        [
+          {
+            "node": "Check Vendor Registry & Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Rejection Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Rejection Audit": {
+      "main": [
+        [
+          {
+            "node": "Build Rejection Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Rejection Email": {
+      "main": [
+        [
+          {
+            "node": "Respond 422 Invalid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Vendor Registry & Duplicates": {
+      "main": [
+        [
+          {
+            "node": "If Duplicate Invoice?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Duplicate Invoice?": {
+      "main": [
+        [
+          {
+            "node": "Log Duplicate Hit",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If Vendor Clean?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Duplicate Hit": {
+      "main": [
+        [
+          {
+            "node": "Format Duplicate Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Duplicate Alert": {
+      "main": [
+        [
+          {
+            "node": "Respond 409 Duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Vendor Clean?": {
+      "main": [
+        [
+          {
+            "node": "Mark Standard Vendor",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Elevated Risk Vendor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Standard Vendor": {
+      "main": [
+        [
+          {
+            "node": "Merge Vendor Risk Paths",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Elevated Risk Vendor": {
+      "main": [
+        [
+          {
+            "node": "Merge Vendor Risk Paths",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Vendor Risk Paths": {
+      "main": [
+        [
+          {
+            "node": "3-Way PO Match & Route Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3-Way PO Match & Route Decision": {
+      "main": [
+        [
+          {
+            "node": "Switch Approval Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Approval Decision": {
+      "main": [
+        [
+          {
+            "node": "Prepare Ledger Payload",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch Human Review Queue",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tag Unexpected Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Ledger Payload": {
+      "main": [
+        [
+          {
+            "node": "Dispatch Ledger or Approval Packet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dispatch Ledger or Approval Packet": {
+      "main": [
+        [
+          {
+            "node": "Stamp Ledger Audit Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stamp Ledger Audit Record": {
+      "main": [
+        [
+          {
+            "node": "Build Auto-Approve Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Auto-Approve Slack": {
+      "main": [
+        [
+          {
+            "node": "Format Ops Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Ops Notification": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 Posted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Human Review Queue": {
+      "main": [
+        [
+          {
+            "node": "Stage Fraud Hold Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stage Variance Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stage Controller Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stage Fallback Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stage Fraud Hold Ticket": {
+      "main": [
+        [
+          {
+            "node": "Merge Review Queues A",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stage Variance Ticket": {
+      "main": [
+        [
+          {
+            "node": "Merge Review Queues A",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Stage Controller Ticket": {
+      "main": [
+        [
+          {
+            "node": "Merge Review Queues B",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stage Fallback Ticket": {
+      "main": [
+        [
+          {
+            "node": "Merge Review Queues B",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Review Queues A": {
+      "main": [
+        [
+          {
+            "node": "Merge All Review Packets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Review Queues B": {
+      "main": [
+        [
+          {
+            "node": "Merge All Review Packets",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge All Review Packets": {
+      "main": [
+        [
+          {
+            "node": "Stamp Review Audit Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stamp Review Audit Record": {
+      "main": [
+        [
+          {
+            "node": "Respond 202 Queued",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag Unexpected Decision": {
+      "main": [
+        [
+          {
+            "node": "NoOp Dead End",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "architecture-monolith"
+    }
+  ],
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

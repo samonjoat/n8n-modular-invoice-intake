@@ -1,0 +1,45 @@
+{
+  "core_scenarios": {
+    "S01_CLEAN_AUTO_APPROVE": {
+      "decision": "AUTO_APPROVE",
+      "reason_codes": [],
+      "dispatch_status": "POSTED_TO_LEDGER"
+    },
+    "S02_OVER_THRESHOLD_REVIEW": {
+      "decision": "HUMAN_REVIEW",
+      "reason_codes": ["OVER_AUTO_APPROVE_THRESHOLD"],
+      "dispatch_status": "QUEUED_FOR_APPROVAL"
+    },
+    "S03_MATH_DISCREPANCY_REJECT": {
+      "decision": "REJECT_INVALID",
+      "reason_codes": ["TOTAL_MATH_MISMATCH"],
+      "dispatch_status": "REJECTED_BEFORE_MATCH"
+    },
+    "S04_DUPLICATE_WHITESPACE_BLOCK": {
+      "decision": "BLOCK_DUPLICATE",
+      "reason_codes": ["DUPLICATE_INVOICE_KEY"],
+      "dispatch_status": "BLOCKED_IDEMPOTENCY"
+    },
+    "S05_SUSPENDED_VENDOR_BANK_HOLD": {
+      "decision": "HUMAN_REVIEW",
+      "reason_codes": ["VENDOR_SUSPENDED", "BANK_CHANGE_UNVERIFIED"],
+      "dispatch_status": "QUEUED_FOR_APPROVAL"
+    },
+    "S06_PO_PRICE_VARIANCE_REVIEW": {
+      "decision": "HUMAN_REVIEW",
+      "reason_codes": ["PO_PRICE_VARIANCE_EXCEEDED"],
+      "dispatch_status": "QUEUED_FOR_APPROVAL"
+    },
+    "S07_MALFORMED_PAYLOAD_REJECT": {
+      "decision": "REJECT_INVALID",
+      "reason_codes": ["MISSING_REQUIRED_FIELD", "INVALID_ISO_DATE"],
+      "dispatch_status": "REJECTED_BEFORE_MATCH"
+    },
+    "S08_DOWNSTREAM_LEDGER_OUTAGE": {
+      "decision": "AUTO_APPROVE",
+      "reason_codes": [],
+      "dispatch_status": "ISOLATED_STAGE_ERROR",
+      "error_code": "LEDGER_GATEWAY_TIMEOUT"
+    }
+  }
+}
